@@ -217,20 +217,29 @@ def _powershell() -> str:
     return os.path.join(os.environ.get("SystemRoot", r"C:\Windows"), "System32", "WindowsPowerShell", "v1.0", "powershell.exe")
 
 
-def signature_info(path, run=subprocess.run) -> tuple:
-    """(Authenticode status, signer subject) as PowerShell reports them, e.g. ("Valid", "CN=..."); ("", "") when it can't be
-    read (no PowerShell, a timeout, an error). The path travels in an environment variable, never in the command text."""
+def signature_probe(path, run=subprocess.run) -> tuple:
+    """(exit code or None, stdout, stderr) of the PowerShell signature query; the exit code is None when it couldn't run or
+    timed out (the reason is then in stderr). The path travels in an environment variable, never in the command text."""
     cmd = [_powershell(), "-NoProfile", "-NonInteractive", "-Command",
            "$s = Get-AuthenticodeSignature -LiteralPath $env:CZ_UPDATE_FILE; $s.Status; $s.SignerCertificate.Subject"]
     try:
         done = run(cmd, capture_output=True, text=True, timeout=60, stdin=subprocess.DEVNULL, env={**os.environ, "CZ_UPDATE_FILE": str(path)},
                    creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
-    except (OSError, subprocess.SubprocessError):
+    except (OSError, subprocess.SubprocessError) as exc:
+        return None, "", f"{type(exc).__name__}: {exc}"
+    return done.returncode, done.stdout or "", getattr(done, "stderr", "") or ""
+
+
+def signature_info(path, run=subprocess.run) -> tuple:
+    """(Authenticode status, signer subject) as PowerShell reports them, e.g. ("Valid", "CN=..."); ("", "") when it can't be
+    read (no PowerShell, a timeout, an error, no answer). Anything unreadable is logged with what PowerShell said."""
+    code, out, err = signature_probe(path, run)
+    lines = out.strip().splitlines() if code == 0 else []
+    if not lines:
+        log.warning("update: couldn't read the installer's signature (%s): exit %s, stdout %r, stderr %r",
+                    path, code, out.strip()[:300], err.strip()[:300])
         return "", ""
-    if done.returncode != 0:
-        return "", ""
-    lines = (done.stdout or "").strip().splitlines()
-    return (lines[0].strip() if lines else ""), (lines[1].strip() if len(lines) > 1 else "")
+    return lines[0].strip(), (lines[1].strip() if len(lines) > 1 else "")
 
 
 def signature_status(path, run=subprocess.run) -> str:

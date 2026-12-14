@@ -257,13 +257,32 @@ def test_an_expected_signer_is_required_once_pinned(tmp, monkeypatch):
         download(rel, net, tmp, run=run)
 
 
+def _why(path):
+    """What the real query returned, so a failure on a CI runner says why."""
+    return f"{ru.signature_probe(path)!r} exists={Path(path).exists()} SystemRoot={os.environ.get('SystemRoot')!r} powershell={ru._powershell()!r}"
+
+
 @pytest.mark.skipif(sys.platform != "win32", reason="Authenticode is Windows only")
 def test_the_real_signature_check_on_a_signed_and_an_unsigned_file(tmp_path):
-    notepad = Path(os.environ.get("SystemRoot", r"C:\Windows")) / "System32" / "notepad.exe"
-    assert ru.signature_status(notepad) == "Valid"
+    ps = Path(ru._powershell())  # the file the check itself runs, so it exists wherever the check can run
+    assert ru.signature_status(ps) == "Valid", _why(ps)
     plain = tmp_path / "plain.ps1"  # a file type PowerShell can read a signature from, with none on it
     plain.write_text("Write-Output 'sample'\n", encoding="utf-8")
-    assert ru.signature_status(plain) == "NotSigned"
+    assert ru.signature_status(plain) == "NotSigned", _why(plain)
+
+
+def test_an_unreadable_signature_is_logged_with_what_powershell_said(tmp_path, caplog):
+    run = lambda *a, **k: type("R", (), {"returncode": 1, "stdout": "partial", "stderr": "boom " * 100})()
+    with caplog.at_level("WARNING", logger="caezen_app"):
+        assert ru.signature_info(tmp_path / "x.exe", run) == ("", "")
+    text = caplog.text
+    assert "exit 1" in text and "partial" in text and "boom" in text and "x.exe" in text and len(text) < 1000
+    def timeout(*a, **k):
+        raise subprocess.TimeoutExpired("powershell", 60)
+    caplog.clear()
+    with caplog.at_level("WARNING", logger="caezen_app"):
+        assert ru.signature_info(tmp_path / "x.exe", timeout) == ("", "")
+    assert "TimeoutExpired" in caplog.text and "exit None" in caplog.text
 
 
 def test_the_installer_command_line_is_exact_and_detached(tmp_path):
