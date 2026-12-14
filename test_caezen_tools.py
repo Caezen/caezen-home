@@ -1,4 +1,9 @@
 """Claude Code missing, and Windows Terminal / PowerShell 7 optional (caezen_tools and the bridge's use of it)."""
+import subprocess
+
+import pytest
+
+import caezen_install
 import caezen_tools as tools
 from test_caezen_app import Harness
 
@@ -41,7 +46,38 @@ def test_pop_out_falls_back_through_the_bridge(tmp_path):
     assert argv[0] == "powershell.exe" and "wt.exe" not in argv and cwd == str(tmp_path / "Apps" / "ZETA_WORK1")
 
 
-def test_new_chat_open_chat_and_the_in_app_terminal_say_claude_is_needed(tmp_path):
+@pytest.fixture
+def installed(monkeypatch):
+    monkeypatch.setattr(caezen_install, "_this_mode", lambda: "installed")
+
+
+def test_in_git_mode_pop_out_leaves_claude_to_powershell(tmp_path):
+    h = Harness(tmp_path)
+    h.api._which = which_of("wt.exe", "pwsh")
+    assert h.api.open_chat("c1")["ok"] is True and h.spawned[0][0][0] == "wt.exe"
+
+
+def test_the_plain_console_gets_a_console_of_its_own(tmp_path):
+    h = Harness(tmp_path)
+    h.api._which = which_of("claude")
+    h.api.open_chat("c1")
+    assert h.spawn_kw == {"creationflags": subprocess.CREATE_NEW_CONSOLE}
+    h.api._which = which_of("claude", "wt.exe")
+    h.api.open_chat("c1")
+    assert h.spawn_kw == {}
+
+
+def test_a_missing_claude_creates_no_project_folder(tmp_path, installed):
+    h = Harness(tmp_path)
+    h.api._which = which_of()
+    gone = tmp_path / "Apps" / "AlphaApp"
+    if gone.exists():
+        gone.rmdir()
+    assert h.api.new_chat("alphaapp")["message"] == tools.CLAUDE_NEEDED
+    assert not gone.exists()
+
+
+def test_new_chat_open_chat_and_the_in_app_terminal_say_claude_is_needed(tmp_path, installed):
     h = Harness(tmp_path)
     h.api._which = which_of()
     for reply in (h.api.new_chat("alphaapp"), h.api.open_chat("c1")):

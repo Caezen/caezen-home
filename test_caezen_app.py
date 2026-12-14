@@ -60,10 +60,11 @@ class Harness:
         self.snapshot_calls += 1
         return Snapshot(chats=list(self.chats), live=dict(self.live), errors=[])
 
-    def _spawn(self, argv, cwd=None):
+    def _spawn(self, argv, cwd=None, **kw):
         if self.fail_spawn is not None:
             raise self.fail_spawn
         self.spawned.append((argv, cwd))
+        self.spawn_kw = kw
 
 
 def default_chats(tmp: Path) -> list[Chat]:

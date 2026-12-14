@@ -21,6 +21,7 @@ from typing import NamedTuple
 log = logging.getLogger("caezen_app")
 
 INSTALLED_FILE = "INSTALLED.json"
+UNKNOWN = "unknown"
 INSTALLED, GIT, PLAIN = "installed", "git", "plain"
 INSTALLED_NOTE = "This copy was installed with the installer, so new versions come as a new installer, not from GitHub."
 
@@ -72,6 +73,14 @@ def parse_version(text) -> Version:
     return Version(int(major), int(minor), int(patch), ids)
 
 
+def parse_version_or_oldest(text) -> Version:
+    """parse_version, except that anything that isn't a version (such as "unknown") ranks below every release."""
+    try:
+        return parse_version(text)
+    except ValueError:
+        return Version(0, 0, 0, (0,))
+
+
 class InstallInfo(NamedTuple):
     mode: str      # installed | git | plain
     version: str   # installed: INSTALLED.json's; otherwise `git describe` text, or "unknown"
@@ -84,16 +93,17 @@ def _app_dir(app_dir) -> Path:
 
 
 def _read_installed(app_dir: Path):
-    """The parsed INSTALLED.json as a dict, or None when it isn't there or can't be trusted (a corrupt one is logged)."""
+    """The parsed INSTALLED.json as a dict, or None when there is no such file. A file that is there but can't be read,
+    parsed or has no semver version still means an installed copy (fail safe: never self-modify), with version "unknown"."""
     path = app_dir / INSTALLED_FILE
-    if not path.is_file():
+    if not path.exists():
         return None
     try:
-        data = json.loads(path.read_text(encoding="utf-8"))
+        data = json.loads(path.read_text(encoding="utf-8-sig"))  # an installer tool may write a BOM
         parse_version(data["version"])
     except (OSError, ValueError, KeyError, TypeError) as exc:
-        log.warning("%s is unreadable (%s); treating this copy as not installed", path, exc)
-        return None
+        log.warning("%s is unreadable (%s); treating this copy as installed, version unknown", path, exc)
+        return {"version": UNKNOWN, "commit": ""}
     return data
 
 
@@ -105,8 +115,9 @@ def install_mode(app_dir=None) -> str:
     return INSTALLED if _read_installed(folder) is not None else PLAIN
 
 
-def install_info(app_dir=None, run=subprocess.run) -> InstallInfo:
-    """Mode, version and commit. Git mode and plain mode run git (up to 5 s each): call this off the UI thread."""
+def install_info(app_dir=None, run=subprocess.run, with_commit=False) -> InstallInfo:
+    """Mode, version and commit. Git and plain mode run git (up to 5 s): call this off the UI thread. Installed mode's commit
+    is free; git mode's costs one more git call, so it is only read with with_commit."""
     folder = _app_dir(app_dir)
     mode = install_mode(folder)
     if mode == INSTALLED:
@@ -114,7 +125,7 @@ def install_info(app_dir=None, run=subprocess.run) -> InstallInfo:
         return InstallInfo(mode, str(data["version"]).strip(), str(data.get("commit") or ""), folder)
     from caezen_settings import app_version  # late: caezen_settings is large and install_mode must stay cheap
     commit = ""
-    if mode == GIT:
+    if mode == GIT and with_commit:
         try:
             done = run(["git", "-C", str(folder), "rev-parse", "HEAD"], capture_output=True, text=True, timeout=5,
                        stdin=subprocess.DEVNULL, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))

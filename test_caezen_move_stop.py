@@ -227,5 +227,5 @@ def test_stop_chats_without_claude_on_path_refuses_and_moves_nothing(short_tmp, 
     old = short_tmp / "home" / "Apps" / "ZETA_WORK1"
     api, old, target, calls = _bridge(short_tmp, _running_work1(old), claude_on_path=False)
     result = api.apply_move("work1", "grp", stop_chats=True)
-    assert result["ok"] is False and "claude was not found" in result["message"]
+    assert result["ok"] is False and "isn't installed" in result["message"]
     assert old.is_dir() and calls == []

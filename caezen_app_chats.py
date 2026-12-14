@@ -10,6 +10,7 @@ from caezen_chats import (
     TITLE_MAX, ChatError, clean_title, flags, iso_now, load_state, rm_argv, run_claude, safe_id, save_state,
     set_archived, set_pinned, set_title, shown_title, stop_argv,
 )
+from caezen_tools import CLAUDE_NEEDED
 
 
 class ChatActions:
@@ -121,7 +122,7 @@ class ChatActions:
     def _claude_or_fail(self) -> str:
         claude = self._claude_path or shutil.which("claude")
         if not claude:
-            raise ChatError("claude was not found on PATH.")
+            raise ChatError(CLAUDE_NEEDED)
         return claude
 
     def _close_chat_terminals(self, chat_id: str) -> int:

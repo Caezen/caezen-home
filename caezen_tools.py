@@ -7,7 +7,9 @@ own terminal tabs. tab_argv picks what to start for a pop-out from what is insta
 every Windows has.
 """
 import shutil
+import subprocess
 
+import caezen_install
 from caezen_wt import command_args, tab_title
 
 CLAUDE_SETUP_URL = "https://docs.claude.com/en/docs/claude-code/setup"
@@ -19,6 +21,18 @@ def claude_status(claude_path=None, which=shutil.which) -> dict:
     """{found, message, url} for the page: found is False when claude can't be found. Cheap: one PATH lookup."""
     found = bool(claude_path or which("claude"))
     return {"found": found, "message": "" if found else CLAUDE_NEEDED, "url": CLAUDE_SETUP_URL}
+
+
+def claude_missing(claude_path=None, which=shutil.which) -> bool:
+    """Refuse to start claude: only for an installed copy, where nothing but PATH could find it. A git checkout leaves it
+    to PowerShell, which also knows profile aliases."""
+    return caezen_install.self_modifying() is False and not (claude_path or which("claude"))
+
+
+def new_console(argv: list) -> dict:
+    """Extra Popen arguments: a plain PowerShell window (no Windows Terminal) gets a console of its own, not the app's."""
+    shell = argv[0] in ("pwsh", "powershell.exe") and hasattr(subprocess, "CREATE_NEW_CONSOLE")
+    return {"creationflags": subprocess.CREATE_NEW_CONSOLE} if shell else {}
 
 
 def tab_argv(title: str, cwd: str, command: str, which=shutil.which) -> list:

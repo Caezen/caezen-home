@@ -72,8 +72,7 @@ from caezen_tree import tree_fields
 from caezen_usage import UsageMonitor
 from caezen_usage_feed import default_feed
 from caezen_win import tell_move_in_progress
-from caezen_tools import CLAUDE_NEEDED, claude_status, tab_argv
-
+from caezen_tools import CLAUDE_NEEDED, claude_missing, claude_status, new_console, tab_argv
 from caezen_app_util import _fail, _isdir, _memory_result, _now_ms, _ok, _project_json  # noqa: F401  (also used by other modules via caezen_app)
 UI_PATH = APP_DIR / "ui" / "index.html"
 log = logging.getLogger("caezen_app")
@@ -420,6 +419,7 @@ class Api(GitActions, HealthActions, SearchActions, StartupActions, MemoryWriteA
             return _fail("Couldn't find that project. Try Refresh.")
         if not project.path:
             return _fail(GROUP_MESSAGE)
+        self._need_claude()  # before the folder is made
         made = require_project_folder(project.path, self._home, self._apps_root)  # a missing folder (a project shared from another computer) is made
         clean = cmd_safe(clean_chat_name(name))  # wt starts pwsh, which hands a claude.cmd shim to cmd.exe
         self._start_tab(clean or project.name, project.path, ps_command(clean, args_for(self._alert_settings(), options)))
@@ -481,15 +481,16 @@ class Api(GitActions, HealthActions, SearchActions, StartupActions, MemoryWriteA
         return next((p for p in projects if p.key == project_key), None)
 
     def _start_tab(self, title: str, cwd: str, command: str) -> None:
-        which = getattr(self, "_which", shutil.which)
-        if not (self._claude_path or which("claude")):
-            raise LaunchError(CLAUDE_NEEDED)
-        self._launch(tab_argv(title, cwd, command, which), cwd=self._trusted(cwd))
+        self._need_claude()
+        self._launch(tab_argv(title, cwd, command, getattr(self, "_which", shutil.which)), cwd=self._trusted(cwd))
+
+    def _need_claude(self) -> None:
+        if claude_missing(self._claude_path, getattr(self, "_which", shutil.which)): raise LaunchError(CLAUDE_NEEDED)
 
     def _launch(self, argv: list, cwd: str = None) -> None:
         log.info("launch %s", argv[0])
         try:
-            self._spawn(argv, cwd=cwd)
+            self._spawn(argv, cwd=cwd, **new_console(argv))
         except OSError as exc:
             raise LaunchError(f"Couldn't start {argv[0]}: {exc}") from exc
 

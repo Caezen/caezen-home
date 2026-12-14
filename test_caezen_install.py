@@ -1,6 +1,7 @@
 """caezen_install: installed / git / plain detection, semver parsing and ordering, and what installed mode switches off."""
 import json
 import subprocess
+from pathlib import Path
 import threading
 
 import pytest
@@ -44,22 +45,53 @@ def test_git_mode_shows_git_describe_and_head(tmp_path):
     def run(argv, **kw):
         out = "v1-3-gabc123\n" if "describe" in argv else "f" * 40 + "\n"
         return subprocess.CompletedProcess(argv, 0, out, "")
-    info = install_info(tmp_path, run=run)
+    info = install_info(tmp_path, run=run, with_commit=True)
     assert (info.mode, info.version, info.commit) == ("git", "v1-3-gabc123", "f" * 40)
 
 
 def test_plain_when_neither(tmp_path):
-    info = install_info(tmp_path, run=lambda argv, **kw: subprocess.CompletedProcess(argv, 128, "", "fatal"))
+    info = install_info(tmp_path, run=lambda argv, **kw: subprocess.CompletedProcess(argv, 128, "", "fatal"), with_commit=True)
     assert (info.mode, info.version, info.commit) == ("plain", "unknown", "")
 
 
 @pytest.mark.parametrize("text", ["{not json", "[]", json.dumps({"commit": "x"}), json.dumps({"version": "banana"}),
-                                  json.dumps({"version": 3})])
-def test_a_corrupt_installed_file_means_not_installed_and_is_logged(tmp_path, caplog, text):
+                                  json.dumps({"version": 3}), ""])
+def test_a_corrupt_installed_file_fails_safe_as_installed_with_unknown_version(tmp_path, caplog, text, monkeypatch):
     (tmp_path / "INSTALLED.json").write_text(text, encoding="utf-8")
     with caplog.at_level("WARNING", logger="caezen_app"):
-        assert install_mode(tmp_path) == "plain"
+        info = install_info(tmp_path, run=no_git)
+    assert (info.mode, info.version) == ("installed", "unknown")
     assert "INSTALLED.json" in caplog.text
+    monkeypatch.setattr(ci, "_this_mode", lambda: install_mode(tmp_path))
+    assert ci.self_modifying() is False
+
+
+def test_a_byte_order_mark_is_tolerated(tmp_path):
+    (tmp_path / "INSTALLED.json").write_bytes(b"\xef\xbb\xbf" + json.dumps({"version": "2.0.0", "commit": "c"}).encode())
+    assert install_info(tmp_path, run=no_git)[:3] == ("installed", "2.0.0", "c")
+
+
+def test_unknown_versions_rank_below_every_release_and_never_crash():
+    assert ci.parse_version_or_oldest("unknown") < parse_version("0.0.1")
+    assert ci.parse_version_or_oldest(None) < parse_version("0.0.0-1")
+    assert ci.parse_version_or_oldest("1.2.3") == parse_version("1.2.3")
+
+
+def test_git_commit_is_only_read_when_asked(tmp_path):
+    (tmp_path / ".git").mkdir()
+    seen = []
+
+    def run(argv, **kw):
+        seen.append(argv[3])
+        return subprocess.CompletedProcess(argv, 0, "x\n", "")
+    assert install_info(tmp_path, run=run).commit == "" and seen == ["describe"]
+    assert install_info(tmp_path, run=run, with_commit=True).commit == "x" and "rev-parse" in seen
+
+
+def test_the_real_mode_check_resolves_against_this_code_folder(monkeypatch):
+    monkeypatch.undo()  # drops conftest's override
+    ci._this_mode.cache_clear() if hasattr(ci._this_mode, "cache_clear") else None
+    assert ci.current_mode() == install_mode(Path(ci.__file__).parent)
 
 
 @pytest.mark.parametrize("low, high", [
