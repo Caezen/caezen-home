@@ -136,8 +136,10 @@ def test_no_git_check_in_installed_mode_even_when_asked_by_hand(tmp_path, monkey
     for manual in (False, True):
         r = host._run_update_check(manual=manual)
         assert r["state"] == "skipped" and r["message"] == ci.INSTALLED_NOTE
+    host._app_version = lambda: "1.0.0"
+    host._release_opener = lambda url, headers, timeout: (_ for _ in ()).throw(TimeoutError())  # no network here
+    assert git.calls == [] and host.update_check_now()["ok"] is False  # the button looks for a release, not git
     assert git.calls == []
-    assert host.update_check_now()["ok"] is False
 
 
 def test_no_background_threads_start_in_installed_mode(tmp_path, monkeypatch, installed):
@@ -164,8 +166,7 @@ def test_no_new_code_banner_in_installed_mode(tmp_path, monkeypatch, installed):
     assert host.update_status()["updated"] is False
 
 
-def test_the_settings_page_shows_the_installed_version_and_turns_updates_off(tmp_path, installed, monkeypatch):
-    import caezen_app_settings
+def test_the_settings_page_shows_the_installed_version_and_a_release_check_switch(tmp_path, installed, monkeypatch):
     from test_caezen_settings import make_api
     monkeypatch.setattr(ci, "install_info", lambda folder: ci.InstallInfo("installed", "1.0.0", "abc", folder))
     api = make_api(tmp_path)
@@ -173,7 +174,7 @@ def test_the_settings_page_shows_the_installed_version_and_turns_updates_off(tmp
     page = api._settings_page()
     assert page["about"]["version"] == "1.0.0" and page["about"]["mode"] == "installed"
     row = next(r for s in page["sections"] for r in s["entries"] if r["key"] == "auto_update")
-    assert row["value"] is False and row["no_check"] is True and row["disabled_reason"] == ci.INSTALLED_NOTE
+    assert row["value"] is True and row["label"] == "Check for new versions" and "disabled_reason" not in row
 
 
 def test_git_mode_settings_page_is_unchanged(tmp_path):

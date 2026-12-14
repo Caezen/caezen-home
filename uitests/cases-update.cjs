@@ -106,6 +106,56 @@ const cases = [
     await page.evaluate(() => { window.CAEZEN_SNAPSHOT.update.installing = false; return CZUpdate.refresh(); });
     same(await page.$$eval('#updbanner [data-upd="restart"]', (e) => e.length), 1, "Restart is back");
   } },
+  { name: "update: a new release shows Update now, Later and What's new; Later hides it for that version only", async run({ page }) {
+    const rel = (o) => ({ updated: false, from: "installed", to: "installed", blocked: false, reason: "", command: "", deps: null, installing: false,
+      release: Object.assign({ version: "1.1.0", html_url: "https://github.com/Caezen/caezen-home/releases/tag/v1.1.0", state: "available", percent: 0, message: "" }, o) });
+    await seed(page, { update: rel({}) });
+    await page.reload();
+    await page.waitForFunction(() => !document.getElementById("updbanner").hidden);
+    same((await banner(page)).text, "Caezen Home 1.1.0 is available Update now What's new Later", "available");
+    await page.evaluate(() => { window.__opened = null; CZ.api.openUrl = async (u) => { window.__opened = u; return { ok: true }; }; });
+    await page.click('#updbanner [data-upd="whatsnew"]');
+    same(await page.evaluate(() => window.__opened), "https://github.com/Caezen/caezen-home/releases/tag/v1.1.0", "release page");
+    await page.click('#updbanner [data-upd="later"]');
+    ok((await banner(page)).hidden, "hidden after Later");
+    await page.evaluate((u) => { window.CAEZEN_SNAPSHOT.update = u; return CZUpdate.refresh(); }, rel({}));
+    ok((await banner(page)).hidden, "stays hidden for the same version");
+    await page.evaluate((u) => { window.CAEZEN_SNAPSHOT.update = u; return CZUpdate.refresh(); }, rel({ version: "1.2.0" }));
+    same((await banner(page)).text.slice(0, 31), "Caezen Home 1.2.0 is available ", "a newer version shows again");
+  } },
+  { name: "update: downloading shows the percentage with no buttons, and an error shows Try again and Download manually", async run({ page }) {
+    const rel = (o) => ({ updated: false, from: "installed", to: "installed", blocked: false, reason: "", command: "", deps: null, installing: false,
+      release: Object.assign({ version: "1.1.0", html_url: "https://github.com/Caezen/caezen-home/releases/tag/v1.1.0", state: "available", percent: 0, message: "" }, o) });
+    await seed(page, { update: rel({ state: "downloading", percent: 42 }) });
+    await page.reload();
+    await page.waitForFunction(() => !document.getElementById("updbanner").hidden);
+    same((await banner(page)).text, "Downloading Caezen Home 1.1.0… 42%", "progress");
+    same(await page.$$eval("#updbanner button", (e) => e.length), 0, "no buttons while downloading");
+    await page.evaluate((u) => { window.CAEZEN_SNAPSHOT.update = u; return CZUpdate.refresh(); }, rel({ state: "downloading", percent: 77 }));
+    same((await banner(page)).text, "Downloading Caezen Home 1.1.0… 77%", "progress moves");
+    await page.evaluate((u) => { window.CAEZEN_SNAPSHOT.update = u; return CZUpdate.refresh(); }, rel({ state: "error", message: "The download was interrupted." }));
+    same((await banner(page)).text, "Couldn't update to Caezen Home 1.1.0. The download was interrupted. Try again Download manually Later", "error");
+    await page.evaluate((u) => { window.CAEZEN_SNAPSHOT.update = u; return CZUpdate.refresh(); }, rel({ state: "starting", percent: 100 }));
+    same((await banner(page)).text, "Installing Caezen Home 1.1.0… it will reopen by itself.", "starting");
+  } },
+  { name: "update: an installed copy's Settings says Check for new versions and shows the version and channel", async run({ page }) {
+    await page.addInitScript(() => {
+      const p = window.CAEZEN_SNAPSHOT.settings_page;
+      p.about.version = "1.0.0"; p.about.mode = "installed"; p.about.channel = "stable";
+      const row = p.sections.flatMap((s) => s.entries).find((e) => e.key === "auto_update");
+      row.label = "Check for new versions"; row.help = "Looks for a new version of Caezen Home every 6 hours and shows a banner. Nothing is installed until you click Update now.";
+    });
+    await page.reload();
+    await page.click("#gear");
+    await page.waitForSelector("[data-sset-update]");
+    same((await page.textContent('[data-setting-row="auto_update"] label')).trim(), "Check for new versions", "label");
+    same((await page.textContent("[data-sset-update]")).trim(), "Check for updates now", "button");
+    ok(await page.isEnabled('input[data-setting="auto_update"]'), "the switch works");
+    same((await page.textContent('[data-about="version"]')).trim(), "Version 1.0.0 (stable channel)", "version and channel");
+    await page.evaluate(() => { window.CAEZEN_SNAPSHOT.update_check = { ok: true, state: "uptodate", message: "You're up to date (1.0.0)" }; });
+    await page.click("[data-sset-update]");
+    await page.waitForFunction(() => document.querySelector(".supd").textContent === "You're up to date (1.0.0)");
+  } },
 ];
 
 module.exports = cases;

@@ -16,6 +16,10 @@ from caezen_win import LOG_PATH
 
 log = logging.getLogger("caezen_app")
 
+INSTALLED_UPDATE_LABEL = "Check for new versions"
+INSTALLED_UPDATE_HELP = ("Looks for a new version of Caezen Home every 6 hours and shows a banner. "
+                         "Nothing is installed until you click Update now.")
+
 
 class SettingsActions:
     _version = None  # git describe of the app folder, read once
@@ -51,15 +55,20 @@ class SettingsActions:
     def _settings_page(self) -> dict:
         about = {"version": self._app_version(), "data_dir": str(DATA_DIR), "log_file": str(self._log_path()),
                  "variant": self._variant, "mode": caezen_install.current_mode()}
+        settings = self._alert_settings()
+        if about["mode"] == "installed":
+            about["channel"] = "pre-release" if settings.get("prerelease_updates") else "stable"
         labels = claude_labels(caezen_settings.CLAUDE_SETTINGS)
         resolved = {"projects_folder": str(self._apps_root)}
         notes = {"projects_folder": self._folder_note()}
-        page = page_layout(self._alert_settings(), self._startup_state(), self._variant, about, labels, resolved, notes)
-        if about["mode"] == "installed":  # updates come as a new installer: nothing to switch on, nothing to check
-            for section in page["sections"]:
+        page = page_layout(settings, self._startup_state(), self._variant, about, labels, resolved, notes)
+        for section in page["sections"]:
+            if about["mode"] == "installed":  # "Update automatically" becomes "check for new releases": the installer does the rest
                 for row in section["entries"]:
                     if row["key"] == "auto_update":
-                        row.update(value=False, no_check=True, disabled_reason=caezen_install.INSTALLED_NOTE)
+                        row.update(label=INSTALLED_UPDATE_LABEL, help=INSTALLED_UPDATE_HELP)
+            else:  # the pre-release channel is an installed copy's choice
+                section["entries"] = [r for r in section["entries"] if r["key"] != "prerelease_updates"]
         return page
 
     def _folder_note(self) -> str:
