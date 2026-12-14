@@ -5,7 +5,7 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
-These are the notes for 1.0.0.
+## [1.0.0] - 2026-12-14
 
 The first public release, for Windows 10 and 11 (64-bit).
 
