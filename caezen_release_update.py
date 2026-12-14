@@ -24,7 +24,7 @@ from pathlib import Path
 from typing import NamedTuple
 from urllib.parse import urlparse
 
-from caezen_install import Version, parse_version
+from caezen_install import Version, parse_version, parse_version_or_oldest
 
 log = logging.getLogger("caezen_app")
 
@@ -40,9 +40,6 @@ MAX_HASH_BYTES = 4096
 SILENT_FLAGS = ["/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/CLOSEAPPLICATIONS", "/LAUNCHAFTER"]
 DETACHED = 0x00000008 | 0x00000200  # DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP
 _HEX64 = re.compile(r"^[0-9a-fA-F]{64}$")
-
-
-UNKNOWN = Version(0, 0, 0, (0,))  # a copy whose version can't be read (a damaged INSTALLED.json): older than every release
 
 
 class ReleaseError(Exception):
@@ -148,7 +145,7 @@ def newest(releases, current: Version, prerelease: bool) -> "Release | None":
 def check(current: str, prerelease: bool = False, opener=default_opener) -> dict:
     """One look at GitHub. {"state": "uptodate"|"available"|"failed", "message", "release": Release|None}. Never raises."""
     try:
-        have = UNKNOWN if str(current).strip().lower() in ("", "unknown") else parse_version(current)
+        have = parse_version_or_oldest(current)  # "unknown" (a damaged INSTALLED.json) is older than every release
         data = _get_json(LIST_URL if prerelease else LATEST_URL, current, opener)
         found = newest(data if prerelease and isinstance(data, list) else [data], have, prerelease)
     except ReleaseError as exc:
