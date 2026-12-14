@@ -217,13 +217,21 @@ def _powershell() -> str:
     return os.path.join(os.environ.get("SystemRoot", r"C:\Windows"), "System32", "WindowsPowerShell", "v1.0", "powershell.exe")
 
 
+def _powershell_env(path) -> dict:
+    """The environment for Windows PowerShell 5.1: ours, minus PSModulePath. Started from PowerShell 7 (a pwsh terminal, a CI
+    runner) PSModulePath lists 7's modules first, 5.1 can't load that Security module, and Get-AuthenticodeSignature fails."""
+    env = {k: v for k, v in os.environ.items() if k.upper() != "PSMODULEPATH"}
+    env["CZ_UPDATE_FILE"] = str(path)
+    return env
+
+
 def signature_probe(path, run=subprocess.run) -> tuple:
     """(exit code or None, stdout, stderr) of the PowerShell signature query; the exit code is None when it couldn't run or
     timed out (the reason is then in stderr). The path travels in an environment variable, never in the command text."""
     cmd = [_powershell(), "-NoProfile", "-NonInteractive", "-Command",
            "$s = Get-AuthenticodeSignature -LiteralPath $env:CZ_UPDATE_FILE; $s.Status; $s.SignerCertificate.Subject"]
     try:
-        done = run(cmd, capture_output=True, text=True, timeout=60, stdin=subprocess.DEVNULL, env={**os.environ, "CZ_UPDATE_FILE": str(path)},
+        done = run(cmd, capture_output=True, text=True, timeout=60, stdin=subprocess.DEVNULL, env=_powershell_env(path),
                    creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     except (OSError, subprocess.SubprocessError) as exc:
         return None, "", f"{type(exc).__name__}: {exc}"

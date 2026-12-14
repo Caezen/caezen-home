@@ -271,6 +271,27 @@ def test_the_real_signature_check_on_a_signed_and_an_unsigned_file(tmp_path):
     assert ru.signature_status(plain) == "NotSigned", _why(plain)
 
 
+@pytest.mark.skipif(sys.platform != "win32", reason="Authenticode is Windows only")
+def test_a_pwsh7_module_path_in_the_environment_does_not_break_the_check(tmp_path, monkeypatch):
+    """Started from PowerShell 7 (as on the CI runner) PSModulePath lists a Core-only Security module that 5.1 cannot load."""
+    mod = tmp_path / "mods" / "Microsoft.PowerShell.Security"
+    mod.mkdir(parents=True)
+    (mod / "Microsoft.PowerShell.Security.psd1").write_text(
+        "@{ModuleVersion='7.0.0.0'; CompatiblePSEditions=@('Core'); RootModule='Microsoft.PowerShell.Security.psm1'; "
+        "CmdletsToExport=@('Get-AuthenticodeSignature')}", encoding="utf-8")
+    (mod / "Microsoft.PowerShell.Security.psm1").write_text("", encoding="utf-8")
+    monkeypatch.setenv("PSModulePath", str(tmp_path / "mods"))
+    ps = Path(ru._powershell())
+    assert ru.signature_status(ps) == "Valid", _why(ps)
+
+
+def test_the_powershell_environment_drops_psmodulepath_and_carries_the_file(monkeypatch):
+    monkeypatch.setenv("PSModulePath", "x")
+    monkeypatch.setenv("psmodulepath", "y") if os.name != "nt" else None
+    env = ru._powershell_env("a.exe")
+    assert not any(k.upper() == "PSMODULEPATH" for k in env) and env["CZ_UPDATE_FILE"] == "a.exe" and "PATH" in {k.upper() for k in env}
+
+
 def test_an_unreadable_signature_is_logged_with_what_powershell_said(tmp_path, caplog):
     run = lambda *a, **k: type("R", (), {"returncode": 1, "stdout": "partial", "stderr": "boom " * 100})()
     with caplog.at_level("WARNING", logger="caezen_app"):
