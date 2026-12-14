@@ -4,8 +4,9 @@
   then uninstalls and checks the data folder survived.
 
 .NOTES
-  This installs for real (per-user, into %LOCALAPPDATA%\Programs\Caezen Home). It is meant for a CI runner. Do not
-  run it on a machine that has Caezen Home installed: the install folder would be replaced and then deleted.
+  This installs for real (per-user, into %LOCALAPPDATA%\Programs\Caezen Home), starts and kills processes from the
+  install folder, and writes a sentinel file into the REAL %USERPROFILE%\.claude\caezen. It is meant for a disposable CI
+  runner. Do not run it on a machine that has Caezen Home installed.
   The smoke run uses the "smoke" variant with throwaway profile and data folders, so it never touches real data.
 #>
 param(
@@ -35,6 +36,41 @@ function Invoke-Installer([string[]]$Arguments) {
     if ($p.ExitCode -ne 0) { throw "installer exited with $($p.ExitCode)" }
 }
 
+function Get-InstalledProcesses {
+    # Every process whose program file is inside <install>\python (the window, MCP servers, test sleepers).
+    $prefix = (Join-Path $install 'python') + '\'
+    @(Get-CimInstance Win32_Process | Where-Object { $_.ExecutablePath -and $_.ExecutablePath.StartsWith($prefix, 'OrdinalIgnoreCase') })
+}
+
+function Stop-InstalledProcesses {
+    Get-InstalledProcesses | ForEach-Object { taskkill /T /F /PID $_.ProcessId 2>&1 | Out-Null }
+    Wait-Until { (Get-InstalledProcesses).Count -eq 0 } 30 | Out-Null
+}
+
+function Set-ThrowawayEnvironment {
+    $script:savedEnv = @{}
+    foreach ($k in $throwaway.Keys) {
+        $script:savedEnv[$k] = [Environment]::GetEnvironmentVariable($k)
+        [Environment]::SetEnvironmentVariable($k, $throwaway[$k])
+    }
+}
+
+function Restore-Environment {
+    foreach ($k in $script:savedEnv.Keys) { [Environment]::SetEnvironmentVariable($k, $script:savedEnv[$k]) }
+}
+
+function Start-InstalledApp {
+    # Exactly what the Start Menu shortcut runs.
+    (Start-Process -FilePath (Join-Path $install 'python\pythonw.exe') -WorkingDirectory $app -PassThru `
+        -ArgumentList @('-E', '-s', "`"$app\caezen_app.py`"")).Id
+}
+
+function Test-AppMutexHeld {
+    $m = $null
+    if ([System.Threading.Mutex]::TryOpenExisting('CaezenHomeSingleInstance', [ref]$m)) { $m.Dispose(); return $true }
+    return $false
+}
+
 $Installer = (Resolve-Path $Installer).Path
 $install = Join-Path $env:LOCALAPPDATA 'Programs\Caezen Home'
 $work = Join-Path $env:RUNNER_TEMP 'caezen-install-test'
@@ -44,6 +80,10 @@ $data = Join-Path $work 'data'
 New-Item -ItemType Directory -Force -Path $data | Out-Null
 Set-Content -Path (Join-Path $data 'keep-me.txt') -Value 'user data'
 Assert-That (-not (Test-Path $install)) 'no install folder before the test'
+$realData = Join-Path $env:USERPROFILE '.claude\caezen'
+New-Item -ItemType Directory -Force -Path $realData | Out-Null
+$sentinel = Join-Path $realData 'installer-test-sentinel.txt'
+Set-Content -Path $sentinel -Value 'user data'
 
 # Install
 Write-Host '== Install'
@@ -64,6 +104,7 @@ $lnk = Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs\Caezen Home
 Assert-That (Test-Path $lnk) 'Start Menu shortcut exists'
 $target = (New-Object -ComObject WScript.Shell).CreateShortcut($lnk)
 Assert-That ($target.TargetPath -eq (Join-Path $install 'python\pythonw.exe')) 'shortcut starts pythonw.exe from the install'
+Assert-That ($target.Arguments -eq "-E -s `"$app\caezen_app.py`"") "shortcut arguments are -E -s and the app (found $($target.Arguments))"
 Assert-That ($target.WorkingDirectory -eq $app) 'shortcut works in app\'
 $aumid = & $py -I -c "import sys; sys.path.insert(0, sys.argv[1]); import set_shortcut_appid as s; print(s.read_app_id(s.Path(sys.argv[2])))" $app $lnk
 Assert-That ($aumid -eq 'Caezen.Home') "shortcut AppUserModelID is Caezen.Home (found $aumid)"
@@ -89,22 +130,21 @@ ConvertTo-Json -InputObject $chat -Depth 5 -Compress | Set-Content -Encoding utf
 $trust = @{ projects = @{ $proj = @{ hasTrustDialogAccepted = $true } } }
 $trust | ConvertTo-Json -Depth 5 | Set-Content -Encoding utf8NoBOM "$home2\.claude.json"
 
-$saved = @{}
-$vars = @{ USERPROFILE = $home2; HOME = $home2; APPDATA = "$work\appdata"; LOCALAPPDATA = "$work\local"; TEMP = "$work\tmp"
-           TMP = "$work\tmp"; CAEZEN_HOME_DATA = $data; PYTHONDONTWRITEBYTECODE = '1'; CAEZEN_SMOKE = '1' }
-foreach ($k in $vars.Keys) { $saved[$k] = [Environment]::GetEnvironmentVariable($k); [Environment]::SetEnvironmentVariable($k, $vars[$k]) }
+$throwaway = @{ USERPROFILE = $home2; HOME = $home2; APPDATA = "$work\appdata"; LOCALAPPDATA = "$work\local"; TEMP = "$work\tmp"
+                TMP = "$work\tmp"; CAEZEN_HOME_DATA = $data; PYTHONDONTWRITEBYTECODE = '1'; CAEZEN_SMOKE = '1' }
+Set-ThrowawayEnvironment
 $report = Join-Path $work 'report.json'
 $out = Join-Path $work 'smoke-output.txt'
 try {
     $p = Start-Process -FilePath $py -WorkingDirectory $app -PassThru -RedirectStandardOutput $out -RedirectStandardError "$out.err" `
-        -ArgumentList @("`"$app\caezen_app.py`"", '--variant', 'smoke', '--smoke-report', "`"$report`"", '--smoke-timeout', $SmokeTimeoutSeconds)
+        -ArgumentList @('-E', '-s', "`"$app\caezen_app.py`"", '--variant', 'smoke', '--smoke-report', "`"$report`"", '--smoke-timeout', $SmokeTimeoutSeconds)
     if (-not $p.WaitForExit(($SmokeTimeoutSeconds + 60) * 1000)) {
         taskkill /T /F /PID $p.Id | Out-Null
         throw 'the smoke run did not finish in time'
     }
     $code = $p.ExitCode
 } finally {
-    foreach ($k in $saved.Keys) { [Environment]::SetEnvironmentVariable($k, $saved[$k]) }
+    Restore-Environment
 }
 foreach ($f in $out, "$out.err") { if (Test-Path $f) { Get-Content $f | Write-Host } }
 Assert-That (Test-Path $report) "smoke report written (exit $code)"
@@ -113,6 +153,43 @@ $failed = @($r.checks | Where-Object { -not $_.ok })
 $failed | ForEach-Object { Write-Host "failed check: $($_.name) $($_.detail)" }
 Assert-That ([bool]$r.ok -and $failed.Count -eq 0 -and $r.checks.Count -ge 10) "smoke checks pass ($($r.checks.Count) checks)"
 Assert-That ($code -eq 0) 'smoke run exited 0'
+
+# Upgrade while another process (Claude Code's local-llm MCP server, say) runs from python\.
+Write-Host '== Upgrade with a process running from python\'
+$sleeper = Start-Process -FilePath $py -ArgumentList '-c', '"import time; time.sleep(600)"' -PassThru
+Start-Sleep -Seconds 2
+Assert-That (-not $sleeper.HasExited) 'a python.exe from the install is running'
+Invoke-Installer $silent
+Assert-That ($sleeper.WaitForExit(30000)) 'the upgrade stopped the process running from python\'
+Assert-That (Test-Path $py) 'python is back after the upgrade'
+
+# The in-app updater: silent upgrade with its exact flags. /LAUNCHAFTER starts the app again.
+$updater = @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/CLOSEAPPLICATIONS', '/LAUNCHAFTER', "/LOG=$work\updater.log")
+
+Write-Host '== Updater flags, app not running'
+Set-ThrowawayEnvironment
+try {
+    Invoke-Installer $updater
+    Assert-That (Wait-Until { (Get-InstalledProcesses | Where-Object Name -eq 'pythonw.exe').Count -ge 1 } 60) '/LAUNCHAFTER started pythonw.exe from the install'
+} finally { Restore-Environment }
+Stop-InstalledProcesses
+Assert-That (-not (Test-AppMutexHeld)) 'the app mutex is free after stopping the app'
+
+Write-Host '== Updater flags, app running'
+Set-ThrowawayEnvironment
+try {
+    $oldPid = Start-InstalledApp
+    Assert-That (Wait-Until { Test-AppMutexHeld } 90) 'the running app holds its single-instance mutex'
+    Invoke-Installer $updater
+    Assert-That ($null -eq (Get-Process -Id $oldPid -ErrorAction SilentlyContinue)) 'the old app process was closed by the upgrade'
+    Assert-That (Wait-Until { (Get-InstalledProcesses | Where-Object { $_.Name -eq 'pythonw.exe' -and $_.ProcessId -ne $oldPid }).Count -ge 1 } 60) 'the app was relaunched'
+} finally { Restore-Environment }
+Stop-InstalledProcesses
+
+# A silent install without /LAUNCHAFTER must not start the app.
+Invoke-Installer $silent
+Start-Sleep -Seconds 5
+Assert-That ((Get-InstalledProcesses).Count -eq 0) 'a silent install without /LAUNCHAFTER does not start the app'
 
 # Upgrade: a module that is no longer shipped must not survive a reinstall.
 Write-Host '== Reinstall over the top'
@@ -129,5 +206,7 @@ $p = Start-Process -FilePath (Join-Path $install 'unins000.exe') -ArgumentList '
 Assert-That ($p.ExitCode -eq 0) 'uninstaller exited 0'
 Assert-That (Wait-Until { -not (Test-Path $install) }) 'install folder is gone'
 Assert-That (-not (Test-Path $lnk)) 'Start Menu shortcut is gone'
-Assert-That (Test-Path (Join-Path $data 'keep-me.txt')) 'the data folder survived'
+Assert-That (Test-Path (Join-Path $data 'keep-me.txt')) 'the throwaway data folder survived'
+Assert-That (Test-Path $sentinel) 'the real data folder (~\.claude\caezen) survived'
+Remove-Item -Force $sentinel
 Write-Host 'Install test passed.'

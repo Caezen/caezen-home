@@ -13,7 +13,7 @@
 param(
     [Parameter(Mandatory)][ValidatePattern('^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$')][string]$Version,
     [string]$OutDir = (Join-Path $PSScriptRoot '..\dist'),
-    [string]$PythonVersion = '3.13'
+    [string]$PythonVersion = '3.13.16'  # the one place the bundled Python is pinned (full patch version)
 )
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
@@ -47,10 +47,12 @@ Get-ChildItem (Join-Path $py 'Lib') -Filter 'EXTERNALLY-MANAGED' -ErrorAction Si
 
 Write-Host '== Packages'
 Invoke-Native 'uv pip install' {
-    uv pip install --python (Join-Path $py 'python.exe') --no-cache -r (Join-Path $repo 'requirements.txt')
+    uv pip install --python (Join-Path $py 'python.exe') --no-cache --require-hashes -r (Join-Path $PSScriptRoot 'requirements.lock')
 }
 # Scripts\*.exe launchers hold absolute paths, so they break when the folder moves; nothing uses them.
 Remove-Item -Recurse -Force -ErrorAction SilentlyContinue (Join-Path $py 'Scripts')
+# Parts of the standard library the app never uses (checked by the smoke test).
+foreach ($d in 'Lib\test', 'Lib\idlelib', 'Lib\turtledemo') { Remove-Item -Recurse -Force -ErrorAction SilentlyContinue (Join-Path $py $d) }
 Get-ChildItem $py -Recurse -Directory -Filter '__pycache__' | Remove-Item -Recurse -Force
 
 # 2. The app: the tracked files at HEAD, minus tests and dev-only files.
