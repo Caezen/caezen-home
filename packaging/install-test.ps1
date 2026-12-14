@@ -46,7 +46,7 @@ function Get-InstalledProcesses {
 
 function Stop-InstalledProcesses {
     Get-InstalledProcesses | ForEach-Object { taskkill /T /F /PID $_.ProcessId 2>&1 | Out-Null }
-    Wait-Until { (Get-InstalledProcesses).Count -eq 0 } 30 | Out-Null
+    Wait-Until { @(Get-InstalledProcesses).Count -eq 0 } 30 | Out-Null
 }
 
 function Set-ThrowawayEnvironment {
@@ -172,7 +172,7 @@ Write-Host '== Updater flags, app not running'
 Set-ThrowawayEnvironment
 try {
     Invoke-Installer $updater
-    Assert-That (Wait-Until { (Get-InstalledProcesses | Where-Object Name -eq 'pythonw.exe').Count -ge 1 } 60) '/LAUNCHAFTER started pythonw.exe from the install'
+    Assert-That (Wait-Until { @(Get-InstalledProcesses | Where-Object Name -eq 'pythonw.exe').Count -ge 1 } 60) '/LAUNCHAFTER started pythonw.exe from the install'
 } finally { Restore-Environment }
 Stop-InstalledProcesses
 Assert-That (-not (Test-AppMutexHeld)) 'the app mutex is free after stopping the app'
@@ -184,14 +184,14 @@ try {
     Assert-That (Wait-Until { Test-AppMutexHeld } 90) 'the running app holds its single-instance mutex'
     Invoke-Installer $updater
     Assert-That ($null -eq (Get-Process -Id $oldPid -ErrorAction SilentlyContinue)) 'the old app process was closed by the upgrade'
-    Assert-That (Wait-Until { (Get-InstalledProcesses | Where-Object { $_.Name -eq 'pythonw.exe' -and $_.ProcessId -ne $oldPid }).Count -ge 1 } 60) 'the app was relaunched'
+    Assert-That (Wait-Until { @(Get-InstalledProcesses | Where-Object { $_.Name -eq 'pythonw.exe' -and $_.ProcessId -ne $oldPid }).Count -ge 1 } 60) 'the app was relaunched'
 } finally { Restore-Environment }
 Stop-InstalledProcesses
 
 # A silent install without /LAUNCHAFTER must not start the app.
 Invoke-Installer $silent
 Start-Sleep -Seconds 5
-Assert-That ((Get-InstalledProcesses).Count -eq 0) 'a silent install without /LAUNCHAFTER does not start the app'
+Assert-That (@(Get-InstalledProcesses).Count -eq 0) 'a silent install without /LAUNCHAFTER does not start the app'
 
 # Upgrade: a module that is no longer shipped must not survive a reinstall.
 Write-Host '== Reinstall over the top'
