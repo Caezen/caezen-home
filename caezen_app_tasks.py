@@ -4,9 +4,9 @@ The start is the same `run_claude` call the chat actions use, with the project f
 Every refusal is a dict with ok False and no data, so the page only refreshes after a session has started.
 """
 import shutil
-from pathlib import Path
 
 from caezen_chats import run_claude
+from caezen_folders import require_project_folder
 from caezen_launch import args_for
 from caezen_tasks import GROUP_MESSAGE, bg_argv, clean_task, task_title
 
@@ -28,8 +28,7 @@ class TaskActions:
             return _refused("Couldn't find that project. Try Refresh.")
         if not project.path:
             return _refused(GROUP_MESSAGE)
-        if not Path(project.path).is_dir():
-            return _refused(f"Folder not found: {project.path}")
+        made = require_project_folder(project.path, self._home, self._apps_root)  # a missing folder (shared from another computer) is made
         claude = self._claude_path or shutil.which("claude")
         if not claude:
             return _refused("claude was not found on PATH.")
@@ -37,5 +36,5 @@ class TaskActions:
         ok, message = run_claude(self._claude_run, bg_argv(claude, title, text, args_for(self._alert_settings())), cwd=self._trusted(project.path))
         if not ok:
             return _refused(message)
-        return {"ok": True, "message": f"Started “{title}” — it'll show here and in Claude's ← list",
+        return {"ok": True, "message": (f"{made}. " if made else "") + f"Started “{title}” — it'll show here and in Claude's ← list",
                 "data": self._data_or_failure(self._reload)}

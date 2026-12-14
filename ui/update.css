@@ -8,3 +8,7 @@
 #syncbanner { flex: none; padding: 8px 12px 0; background: var(--surface) }
 #syncbanner[hidden] { display: none }
 #syncbanner .fmt { align-items: center }
+/* The "no Projects folder is set" banner (foldernote.js): the same place and look. */
+#folderbanner { flex: none; padding: 8px 12px 0; background: var(--surface) }
+#folderbanner[hidden] { display: none }
+#folderbanner .fmt { align-items: center; --c: var(--accent) }

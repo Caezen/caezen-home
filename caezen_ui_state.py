@@ -35,8 +35,13 @@ def _layout(value):
 
 # key -> (cleaner returning the value or None when invalid, default)
 # people_open: the People page's explicit toggles, "+id" opened and "-id" closed (the tree's defaults apply to the rest)
+# folder_banner_off: the "no Projects folder is set" banner was dismissed
+def _flag(value):
+    return value if isinstance(value, bool) else None
+
+
 FIELDS = {"collapsed": (_collapsed, []), "usage_metric": (_metric, "share"), "people_layout": (_layout, "companies"),
-          "people_open": (_collapsed, [])}
+          "people_open": (_collapsed, []), "folder_banner_off": (_flag, False)}
 
 
 def path_for(data_dir: Path, variant: str = "") -> Path:

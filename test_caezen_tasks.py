@@ -120,9 +120,19 @@ def test_a_group_with_no_folder_is_refused_with_the_add_a_folder_message(tmp_pat
     assert runner.calls == []
 
 
-def test_a_missing_folder_or_unknown_project_is_refused(tmp_path):
+def test_a_missing_project_folder_is_made_for_the_task(tmp_path):
     runner = Runner()
     gone = Project(key="gone", name="Gone", path=str(tmp_path / "missing"), color="#000000")
+    api = make_api(tmp_path, runner, [gone])
+
+    assert api.quick_task(gone.key, "x")["message"].startswith("Created the folder ")
+    assert (tmp_path / "missing").is_dir() and len(runner.calls) == 1
+
+
+def test_a_folder_that_cannot_be_made_or_unknown_project_is_refused(tmp_path):
+    runner = Runner()
+    (tmp_path / "afile").write_text("x")
+    gone = Project(key="gone", name="Gone", path=str(tmp_path / "afile" / "missing"), color="#000000")
     api = make_api(tmp_path, runner, [gone])
 
     assert api.quick_task(gone.key, "x")["ok"] is False

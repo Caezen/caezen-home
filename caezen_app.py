@@ -56,6 +56,7 @@ from caezen_data import (
     load_snapshot,
     save_overrides,
 )
+from caezen_folders import FolderError, require_project_folder
 from caezen_git import GitCache
 from caezen_health import HealthCache
 from caezen_launch import args_for, effective_options, launch_args
@@ -235,13 +236,14 @@ class Api(GitActions, HealthActions, SearchActions, StartupActions, MemoryWriteA
         tree = with_placement(tree_fields(projects, Counter(c["project"] for c in chats if not c["archived"]),
                                           {key: m["memory_count"] for key, m in memory.items()}), projects, apps_root)
         return {
-            "projects": [{**_project_json(p), **memory[p.key], **tree[p.key], "git": self._git_facts(p),
+            "projects": [{**_project_json(p, self._home, apps_root), **memory[p.key], **tree[p.key], "git": self._git_facts(p),
                           "health": self._health_facts(p), "agent_count": self._agent_count(p),
                           "skill_count": self._skill_count(p)} for p in projects],
             "chats": chats,
             "live": live,
             "suggestions": self._suggestion_rows(projects),
             "projects_folder": str(apps_root),  # the default location for a new project or group
+            "folder_known": self._folder_known(),  # false: no Projects folder chosen (the page offers to set one)
             "needs": self._needs(),
             "now": self._now(),
             "variant": self._variant,
@@ -318,7 +320,7 @@ class Api(GitActions, HealthActions, SearchActions, StartupActions, MemoryWriteA
     def _run(self, action, *args) -> dict:
         try:
             return action(*args)
-        except (ProjectError, ActionError, ChatError) as exc:
+        except (ProjectError, ActionError, ChatError, FolderError) as exc:
             return _fail(str(exc))
         except LaunchError as exc:
             log.error("%s", exc)
@@ -357,6 +359,7 @@ class Api(GitActions, HealthActions, SearchActions, StartupActions, MemoryWriteA
     def _term_open(self, kind: str, ident: str, name: str = "", options=None) -> dict:
         if self._terms is None:
             raise ActionError("The terminal is not available in this session.")
+        made = ""
         if kind == "chat":
             args, cwd, title, attached = self._chat_target(ident)
         elif kind == "new":
@@ -365,8 +368,7 @@ class Api(GitActions, HealthActions, SearchActions, StartupActions, MemoryWriteA
                 raise ActionError("Couldn't find that project. Try Refresh.")
             if not project.path:
                 raise ActionError(GROUP_MESSAGE)
-            if not _isdir(project.path):
-                raise ActionError(f"Folder not found: {project.path}")
+            made = require_project_folder(project.path, self._home, self._apps_root)
             args, cwd, attached, title = [], project.path, False, project.name
         else:
             raise ActionError("Unknown terminal kind.")
@@ -389,7 +391,7 @@ class Api(GitActions, HealthActions, SearchActions, StartupActions, MemoryWriteA
         except Exception as exc:
             log.exception("could not start claude in a terminal")
             raise ActionError(f"Couldn't start Claude Code: {exc}") from exc
-        return {"ok": True, "message": f"Opened “{title}”", "session_id": session.id,
+        return {"ok": True, "message": f"{made}. Opened “{title}”" if made else f"Opened “{title}”", "session_id": session.id,
                 "title": title, "attached": attached, "name": used, "options": picked, "chat_id": chat_id}
 
     def _term_close(self, session_id: str) -> dict:
@@ -417,11 +419,10 @@ class Api(GitActions, HealthActions, SearchActions, StartupActions, MemoryWriteA
             return _fail("Couldn't find that project. Try Refresh.")
         if not project.path:
             return _fail(GROUP_MESSAGE)
-        if not _isdir(project.path):
-            return _fail(f"Folder not found: {project.path}")
+        made = require_project_folder(project.path, self._home, self._apps_root)  # a missing folder (a project shared from another computer) is made
         clean = cmd_safe(clean_chat_name(name))  # wt starts pwsh, which hands a claude.cmd shim to cmd.exe
         self._start_tab(clean or project.name, project.path, ps_command(clean, args_for(self._alert_settings(), options)))
-        return _ok(f"Started a new {project.name} chat")
+        return _ok(f"{made} and started a new {project.name} chat" if made else f"Started a new {project.name} chat")
 
     def _open_folder(self, project_key: str) -> dict:
         project = self._project(project_key)
@@ -429,10 +430,9 @@ class Api(GitActions, HealthActions, SearchActions, StartupActions, MemoryWriteA
             return _fail("Couldn't find that project. Try Refresh.")
         if not project.path:
             return _fail(GROUP_MESSAGE)
-        if not _isdir(project.path):
-            return _fail(f"Folder not found: {project.path}")
+        made = require_project_folder(project.path, self._home, self._apps_root)
         self._launch(["explorer.exe", project.path])
-        return _ok(f"Opened {project.name} folder in Explorer")
+        return _ok(f"{made} and opened it in Explorer" if made else f"Opened {project.name} folder in Explorer")
 
     def _move_chat(self, chat_id: str, project_key: str) -> dict:
         projects, snap = self._current()

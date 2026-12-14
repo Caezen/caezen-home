@@ -165,6 +165,8 @@
         if (CZ.getView() !== "settings") return;
         CZ.render();
         focusHeading(true);
+        jump();
+        state.jump = "";  // the data did not have that section (or failed to load): forget it
       });
   }
 
@@ -188,6 +190,17 @@
     }
     focusHeading(false);
   }
+
+  // Open Settings scrolled to a section (e.g. "Projects & Git"), waiting for the page's data when it isn't loaded yet.
+  function jump() {
+    const sec = state.jump && $(`set-sec-${state.jump}`);
+    if (!sec) return;
+    sec.scrollIntoView({ block: "start" });
+    state.lock = Date.now();
+    markCurrent(state.jump);
+    state.jump = "";
+  }
+  function goTo(name) { state.jump = slug(name); open(); jump(); if (!state.loading) state.jump = ""; }
 
   function back() {
     if (CZ.getView() !== "settings") return;
@@ -323,6 +336,7 @@
       if (b) b.focus({ preventScroll: true });
     }
     if (entry.key === "projects_folder" && CZ.getData()) CZ.getData().projects_folder = entry.resolved;  // the New project form's default
+    if (entry.key === "projects_folder" && CZ.live) CZ.live.pollNow({ queue: true });  // the "no Projects folder" banner follows
   }
 
   async function folderAct(act, key) {
@@ -376,5 +390,5 @@
   // Another part of the page changed a setting: the switch follows (the rail Show chats menu item).
   function sync(key, value) { const e = find(key); if (e) e.value = value; paint(key, value); }
 
-  CZ.settings = { page, open, back, toggle, escape, sync };
+  CZ.settings = { page, open, goTo, back, toggle, escape, sync };
 })();
