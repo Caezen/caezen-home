@@ -103,9 +103,9 @@
       const drift = a.drift ? `<span class="drift">${driftText(a)}</span>` : "";
       return `<tr><td>${esc(role)}</td><td>${model}${drift}</td><td>${esc(a.effort || "—")}</td><td>${rungs}</td></tr>`;
     }).join("");
-    const none = roles.length ? "" : `<p class="note">No tier script found (scripts/set-tier.ps1), so the drift check is off.</p>`;
+    const none = roles.length ? "" : `<p class="note">Model tiers are an optional extra and need a personal script (scripts/set-tier.ps1) that isn't set up here, so the tier check is off. Agents can still use any fixed model.</p>`;
     return `<section class="sect"><h4>Model ladder</h4><span class="note">Lead: ${esc(d.lead || "not set")}</span></section>
-      <p class="note">Change it with /tier &lt;model&gt; in any chat.</p>
+      ${roles.length ? `<p class="note">Change it with /tier &lt;model&gt; in any chat.</p>` : ""}
       ${roles.length ? `<table class="ladder"><thead><tr><th>Role</th><th>Model</th><th>Effort</th><th>Rungs below lead</th></tr></thead><tbody>${rows}</tbody></table>` : ""}${none}`;
   }
 
@@ -255,7 +255,7 @@
   // Follow the tier needs the global agents, a ladder in set-tier.ps1 and the lead on that ladder.
   function tierState(d) {
     const ladder = d.ladder || [];
-    if (!ladder.length) return { ok: false, reason: "Follow the tier is off: scripts/set-tier.ps1 is missing, or has no $Roles block." };
+    if (!ladder.length) return { ok: false, reason: "Follow the tier is off: it needs the optional scripts/set-tier.ps1 (with a $Roles block), which isn't set up here. Pick a fixed model." };
     if (!ladder.includes(d.lead)) return { ok: false, reason: `Follow the tier is off: the lead (${d.lead || "not set"}) isn't on the ladder (${ladder.join(", ")}).` };
     return { ok: true, reason: "" };
   }

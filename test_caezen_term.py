@@ -3,6 +3,7 @@
 A fake pty stands in for pywinpty, so no processes start. The websocket transport is tested in
 test_caezen_term_ws.py.
 """
+from caezen_tools import CLAUDE_NEEDED
 import queue
 from pathlib import Path
 
@@ -280,7 +281,7 @@ def test_term_open_when_claude_is_not_on_path_says_so(tmp_path, monkeypatch):
 
     result = h.api.term_open("new", "alphaapp")
 
-    assert result["ok"] is False and "claude was not found" in result["message"]
+    assert result["ok"] is False and result["message"] == CLAUDE_NEEDED
 
 
 def test_term_open_spawn_failure_becomes_a_message(tmp_path):

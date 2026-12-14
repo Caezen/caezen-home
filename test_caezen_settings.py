@@ -197,7 +197,8 @@ def test_saving_keeps_keys_this_build_does_not_know(tmp_path):
 
 def test_the_version_is_read_once_and_warm_version_fills_it(tmp_path, monkeypatch):
     calls = []
-    monkeypatch.setattr(caezen_app_settings, "app_version", lambda folder: calls.append(folder) or "v9")
+    monkeypatch.setattr(caezen_app_settings.caezen_install, "install_info",
+                        lambda folder: calls.append(folder) or caezen_app_settings.caezen_install.InstallInfo("git", "v9", "", folder))
     api = make_api(tmp_path)
     api._version = None
     api.warm_version()

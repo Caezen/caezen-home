@@ -12,3 +12,7 @@
 #folderbanner { flex: none; padding: 8px 12px 0; background: var(--surface) }
 #folderbanner[hidden] { display: none }
 #folderbanner .fmt { align-items: center; --c: var(--accent) }
+#claudebanner { flex: none; padding: 8px 12px 0; background: var(--surface) }
+#claudebanner[hidden] { display: none }
+#claudebanner .fmt { align-items: center }
+#claudebanner code { font-family: var(--f-mono); font-size: 12px }

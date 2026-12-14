@@ -8,6 +8,7 @@ import shutil
 from caezen_chats import run_claude
 from caezen_folders import require_project_folder
 from caezen_launch import args_for
+from caezen_tools import CLAUDE_NEEDED
 from caezen_tasks import GROUP_MESSAGE, bg_argv, clean_task, task_title
 
 
@@ -31,7 +32,7 @@ class TaskActions:
         made = require_project_folder(project.path, self._home, self._apps_root)  # a missing folder (shared from another computer) is made
         claude = self._claude_path or shutil.which("claude")
         if not claude:
-            return _refused("claude was not found on PATH.")
+            return _refused(CLAUDE_NEEDED)
         title = task_title(project.name, text)
         ok, message = run_claude(self._claude_run, bg_argv(claude, title, text, args_for(self._alert_settings())), cwd=self._trusted(project.path))
         if not ok:

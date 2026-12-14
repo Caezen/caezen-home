@@ -9,7 +9,8 @@ from pathlib import Path
 
 import pytest
 
-from caezen_app import Api, _tab_title
+from caezen_app import Api
+from caezen_wt import tab_title as _tab_title
 from caezen_data import Chat, ConfigError, Live, Project, Snapshot, load_projects
 from caezen_projects import ProjectStore
 
@@ -53,6 +54,7 @@ class Harness:
             terms=terms,
             claude_path=claude_path,
         )
+        self.api._which = lambda name: f"C:/fake/{name}"  # claude, wt and pwsh all "installed"
 
     def _snapshot(self):
         self.snapshot_calls += 1
@@ -88,7 +90,7 @@ def chat_by_id(data, cid):
 def test_get_data_has_the_ui_shape_with_assignment_and_session_keyed_live(h):
     data = h.api.get_data()
 
-    assert set(data) == {"projects", "chats", "live", "now", "suggestions", "projects_folder", "folder_known", "needs", "variant", "scan_failed", "term_chats"}
+    assert set(data) == {"projects", "chats", "live", "now", "suggestions", "projects_folder", "folder_known", "needs", "variant", "scan_failed", "term_chats", "claude"}
     assert data["now"] == NOW
     assert chat_by_id(data, "c1")["project"] == "work1"
     assert chat_by_id(data, "c2")["project"] == "alphaapp"

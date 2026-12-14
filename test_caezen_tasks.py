@@ -2,6 +2,7 @@
 
 The runner is a fake, so no background session is ever started. Every call is a list of arguments, never a shell string.
 """
+from caezen_tools import CLAUDE_NEEDED
 import subprocess
 
 from caezen_app import Api
@@ -161,7 +162,7 @@ def test_no_claude_on_the_path_is_said_plainly(tmp_path, monkeypatch):
     api = Api(snapshot_loader=lambda: Snapshot(chats=[], live={}, jobs={}, errors=[]), projects_loader=lambda: [p],
               claude_run=runner)
 
-    assert api.quick_task(p.key, "x")["message"] == "claude was not found on PATH."
+    assert api.quick_task(p.key, "x")["message"] == CLAUDE_NEEDED
     assert runner.calls == []
 
 

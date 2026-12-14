@@ -79,7 +79,7 @@
   function switchRow(e) {
     const attr = e.type === "startup" ? "data-setting-startup" : `data-setting="${esc(e.key)}"`;
     return `<div ${rowAttrs(e, textOf(e.label, e.help))}>
-      <div class="stext"><label for="set-${esc(e.key)}">${esc(e.label)}</label>${describe(e, e.key === "auto_update" ? updateNow() : "")}</div>
+      <div class="stext"><label for="set-${esc(e.key)}">${esc(e.label)}</label>${describe(e, e.key === "auto_update" && !e.no_check ? updateNow() : "")}</div>
       <input class="sw" type="checkbox" role="switch" id="set-${esc(e.key)}" ${attr} aria-describedby="${describedBy(e)}"${e.value ? " checked" : ""}${e.disabled_reason ? " disabled" : ""}>
     </div>`;
   }
