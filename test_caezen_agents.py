@@ -342,3 +342,14 @@ def test_each_card_carries_a_stamp_that_changes_with_the_file(tmp_path):
     path.write_text(path.read_text(encoding="utf-8") + "\nmore\n", encoding="utf-8")
 
     assert scan_agents(folder)[0]["stamp"] != before
+
+
+def test_collect_without_the_tier_script_still_lists_the_agents_with_no_ladder(tmp_path):
+    home = _home(tmp_path)
+    (home / ".claude" / "scripts" / "set-tier.ps1").unlink()
+
+    data = collect(home, [])
+
+    assert data["ladder"] == [] and not data["roles"]
+    assert {a["name"] for a in data["global"]} >= {"debugger", "scout"}
+    assert not any(a["expected_model"] or a["drift"] for a in data["global"])

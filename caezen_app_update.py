@@ -11,6 +11,10 @@ Automatic update: a daemon thread fetches main from GitHub a minute after start-
 above takes over; when an update can't be applied, update_status carries blocked/reason for a second banner. Never
 restarts by itself. Off with the auto_update setting; never in a smoke run or a --variant window.
 
+Installed copies (caezen_install): none of this runs. The code and the packages came with the installer, so there is no
+git pull, no package install and no "new code" banner (the version never changes under a running window); a new version
+arrives as a new installer, which a later updater hooks in through caezen_install.updates_from_installer().
+
 Packages: the pull only changes code, so right after a successful fast-forward, and once at start-up (main window only),
 the same background work runs caezen_deps.ensure, which installs new or changed pins from requirements.txt into the venv.
 Its outcome rides on update_status as "deps" (state installed/restart/failed/manual, packages, message, command).
@@ -25,6 +29,7 @@ import threading
 import time
 from pathlib import Path
 
+import caezen_install
 from caezen_app_alerts import SETTINGS_FILE
 from caezen_data import APP_DIR
 from caezen_deps import cancel_install
@@ -38,6 +43,7 @@ from caezen_update_git import check_for_update
 
 log = logging.getLogger("caezen_app")
 
+INSTALLED_MESSAGE = caezen_install.INSTALLED_NOTE
 CACHE_SECONDS = 30
 FIRST_CHECK_SECONDS = 60  # after start-up, so launching isn't slowed
 CHECK_EVERY_SECONDS = 15 * 60
@@ -101,6 +107,8 @@ class UpdateActions:
         return self._update_lock
 
     def _update_version(self) -> str:
+        if not caezen_install.self_modifying():
+            return "installed"  # the files never change under an installed copy: no "new code" banner
         run = getattr(self, "_update_run", None) or subprocess.run
         return code_version(getattr(self, "_update_folder", None) or APP_DIR, run)
 
@@ -154,7 +162,7 @@ class UpdateActions:
 
     def _start_auto_update(self) -> None:  # underscore: not published to the page
         """Starts the background check. Nothing at all in a smoke run or a --variant window (the main window does it)."""
-        if getattr(self, "_variant", ""):
+        if getattr(self, "_variant", "") or not caezen_install.self_modifying():
             return
         self._update_lock_()
         threading.Thread(target=self._auto_update_loop, name="caezen-auto-update", daemon=True).start()
@@ -169,7 +177,7 @@ class UpdateActions:
 
     def _start_deps_check(self) -> None:  # underscore: not published to the page
         """Checks the venv's packages against requirements.txt in the background. Main window only (not a variant or a smoke run)."""
-        if getattr(self, "_variant", ""):
+        if getattr(self, "_variant", "") or not caezen_install.self_modifying():
             return
         self._update_lock_()
         threading.Thread(target=self._run_deps, name="caezen-deps", daemon=True).start()
@@ -185,7 +193,7 @@ class UpdateActions:
 
     def _run_deps(self) -> dict:
         """caezen_deps.ensure for this app folder, then keeps its outcome for update_status. Never raises."""
-        if getattr(self, "_variant", ""):
+        if getattr(self, "_variant", "") or not caezen_install.self_modifying():
             return {"state": "skipped"}
         try:
             folder = Path(getattr(self, "_update_folder", None) or APP_DIR)
@@ -224,6 +232,8 @@ class UpdateActions:
         try:
             if getattr(self, "_variant", ""):
                 return said("skipped", "Only the main window checks for updates.")
+            if not caezen_install.self_modifying():
+                return said("skipped", INSTALLED_MESSAGE)
             if not manual:
                 on = self._auto_update_setting()
                 if on is None:

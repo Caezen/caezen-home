@@ -9,8 +9,9 @@ import threading
 from pathlib import Path
 
 from caezen_data import APP_DIR, DATA_DIR
+import caezen_install
 import caezen_settings
-from caezen_settings import LOCAL_AI_TEXT, SYNC_PAUSED_NOTE, VARIANT_REASON, entry, app_version, check, claude_labels, clean_folder, page_layout
+from caezen_settings import LOCAL_AI_TEXT, SYNC_PAUSED_NOTE, VARIANT_REASON, entry, check, claude_labels, clean_folder, page_layout
 from caezen_win import LOG_PATH
 
 log = logging.getLogger("caezen_app")
@@ -49,11 +50,17 @@ class SettingsActions:
 
     def _settings_page(self) -> dict:
         about = {"version": self._app_version(), "data_dir": str(DATA_DIR), "log_file": str(self._log_path()),
-                 "variant": self._variant}
+                 "variant": self._variant, "mode": caezen_install.current_mode()}
         labels = claude_labels(caezen_settings.CLAUDE_SETTINGS)
         resolved = {"projects_folder": str(self._apps_root)}
         notes = {"projects_folder": self._folder_note()}
-        return page_layout(self._alert_settings(), self._startup_state(), self._variant, about, labels, resolved, notes)
+        page = page_layout(self._alert_settings(), self._startup_state(), self._variant, about, labels, resolved, notes)
+        if about["mode"] == "installed":  # updates come as a new installer: nothing to switch on, nothing to check
+            for section in page["sections"]:
+                for row in section["entries"]:
+                    if row["key"] == "auto_update":
+                        row.update(value=False, no_check=True, disabled_reason=caezen_install.INSTALLED_NOTE)
+        return page
 
     def _folder_note(self) -> str:
         """Said under the Projects folder row when project sync has a claude-memory copy but no folder is chosen."""
@@ -71,7 +78,7 @@ class SettingsActions:
     def _app_version(self) -> str:
         with self._version_lock:
             if self._version is None:
-                self._version = app_version(APP_DIR)
+                self._version = caezen_install.install_info(APP_DIR).version
             return self._version
 
     def warm_version(self) -> None:

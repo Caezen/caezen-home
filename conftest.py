@@ -36,6 +36,13 @@ def _no_real_package_installs(monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def _tests_run_as_a_git_checkout(monkeypatch):
+    """Whatever folder the tests run from, the app counts as a git checkout; installed-mode tests switch it themselves."""
+    import caezen_install
+    monkeypatch.setattr(caezen_install, "_this_mode", lambda: "git")
+
+
+@pytest.fixture(autouse=True)
 def _no_memory_apps_override(monkeypatch):
     """CAEZEN_HOME_MEMORY_APPS_DIR may be set on the machine running the tests; tests that need it set it themselves."""
     monkeypatch.delenv("CAEZEN_HOME_MEMORY_APPS_DIR", raising=False)

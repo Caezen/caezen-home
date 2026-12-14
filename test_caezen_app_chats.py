@@ -10,6 +10,7 @@ import pytest
 
 from caezen_app import Api
 from caezen_data import Chat, Job, Live, Snapshot
+from caezen_tools import CLAUDE_NEEDED
 from caezen_term import TermManager
 from test_caezen_app import NOW, make_projects
 from test_caezen_term import FakeSpawner
@@ -238,7 +239,7 @@ def test_stop_without_claude_on_the_path_says_so(tmp_path, monkeypatch):
 
     result = f.api.stop_chat("c1")
 
-    assert result == {"ok": False, "message": "claude was not found on PATH."}
+    assert result == {"ok": False, "message": CLAUDE_NEEDED}
     assert f.calls == []
 
 
