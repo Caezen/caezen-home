@@ -211,3 +211,39 @@ def test_closing_the_window_stops_the_loop_and_waits_for_a_check_that_is_running
     host._stop_auto_update()
     assert not host._update_check_lock.locked()
     releaser.join()
+
+
+def test_the_relaunch_command_keeps_the_interpreter_flags_of_an_installed_copy():
+    orig = ["pythonw.exe", "-E", "-s", r"app\caezen_app.py", "--variant", "two"]
+    assert caezen_app_update.relaunch_argv(orig, r"C:\Py\pythonw.exe") == [r"C:\Py\pythonw.exe", "-E", "-s", r"app\caezen_app.py", "--variant", "two"]
+
+
+def test_the_relaunch_command_is_unchanged_without_flags_and_falls_back_to_argv(monkeypatch):
+    assert caezen_app_update.relaunch_argv(["python", "caezen_app.py"], "py.exe") == ["py.exe", "caezen_app.py"]
+    monkeypatch.setattr(caezen_app_update.sys, "orig_argv", [], raising=False)
+    monkeypatch.setattr(caezen_app_update.sys, "argv", ["caezen_app.py", "x"])
+    assert caezen_app_update.relaunch_argv(None, "py.exe") == ["py.exe", "caezen_app.py", "x"]
+
+
+def test_the_helper_starts_with_the_same_interpreter_flags_and_not_when_another_python_is_named():
+    class F:
+        ignore_environment, no_user_site = 1, 1
+    class Plain:
+        ignore_environment, no_user_site = 0, 0
+    assert caezen_app_update.interpreter_flags(F) == ["-E", "-s"] and caezen_app_update.interpreter_flags(Plain) == []
+    cmd = caezen_app_update.helper_command(5, "/c", ["a"], flags=["-E", "-s"])
+    assert cmd[1:4] == ["-E", "-s", "-c"] and cmd[5:7] == ["5", "/c"]
+    assert caezen_app_update.helper_command(5, "/c", ["a"], flags=[])[1] == "-c"  # a git checkout with no flags: as before
+    assert caezen_app_update.helper_command(5, "/c", ["a"], python="other.exe", flags=["-E"])[:2] == ["other.exe", "-c"]
+
+
+def test_restart_app_uses_both(tmp_path, monkeypatch):
+    host, _ = make(tmp_path, monkeypatch)
+    host._close_window = lambda: None
+    got = {}
+    host._update_popen = lambda cmd, **kw: got.update(cmd=cmd)
+    monkeypatch.setattr(caezen_app_update.sys, "orig_argv", ["pythonw", "-E", "-s", "app.py"], raising=False)
+    monkeypatch.setattr(caezen_app_update, "interpreter_flags", lambda flags=None: ["-E", "-s"])
+    assert host.restart_app()["ok"] is True
+    cmd = got["cmd"]
+    assert cmd[1:4] == ["-E", "-s", "-c"] and json.loads(cmd[cmd.index("-c") + 4]) == [caezen_app_update.sys.executable, "-E", "-s", "app.py"]

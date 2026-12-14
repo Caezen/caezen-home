@@ -88,9 +88,25 @@ def code_version(folder: Path, run=subprocess.run) -> str:
     return fingerprint(folder)
 
 
-def helper_command(pid: int, cwd: str, argv: list, python: str = None, timeout: int = WAIT_SECONDS) -> list:
-    """The command line of the detached restart helper."""
-    return [python or sys.executable, "-c", HELPER, str(pid), cwd, json.dumps(argv), str(timeout)]
+def relaunch_argv(orig=None, executable: str = None) -> list:
+    """This process's own command line with the interpreter's flags kept (an installed copy runs `pythonw -E -s app\\caezen_app.py`);
+    sys.orig_argv when there is one, else the interpreter plus sys.argv. The interpreter itself is always the full path."""
+    exe = executable or sys.executable
+    orig = getattr(sys, "orig_argv", None) if orig is None else orig
+    return [exe, *orig[1:]] if orig else [exe, *sys.argv]
+
+
+def interpreter_flags(flags=None) -> list:
+    """The -E and -s this interpreter was started with, to start the restart helper the same way."""
+    flags = flags or sys.flags
+    return (["-E"] if flags.ignore_environment else []) + (["-s"] if flags.no_user_site else [])
+
+
+def helper_command(pid: int, cwd: str, argv: list, python: str = None, timeout: int = WAIT_SECONDS, flags: list = None) -> list:
+    """The command line of the detached restart helper; it runs with this interpreter's -E/-s unless another python is given."""
+    own = python is None
+    return [python or sys.executable, *((interpreter_flags() if flags is None else flags) if own else []),
+            "-c", HELPER, str(pid), cwd, json.dumps(argv), str(timeout)]
 
 
 class UpdateActions(ReleaseActions):
@@ -280,7 +296,7 @@ class UpdateActions(ReleaseActions):
         """The command line of the helper that installs the packages once this process has exited, then relaunches."""
         folder = Path(getattr(self, "_update_folder", None) or APP_DIR)
         return deps_restart_command({
-            "pid": os.getpid(), "cwd": os.getcwd(), "argv": [sys.executable, *sys.argv], "timeout": WAIT_SECONDS,
+            "pid": os.getpid(), "cwd": os.getcwd(), "argv": relaunch_argv(), "timeout": WAIT_SECONDS,
             "python": server_python(), "req": str((folder / "requirements.txt").resolve()), "which": shutil.which("uv") or "",
             "lock": str(LOCK_FILE), "result": str(RESULT_FILE), "log": str(LOG_PATH), "pins": deps.get("pins", []),
         })
@@ -306,7 +322,7 @@ class UpdateActions(ReleaseActions):
                 cmd = self._deps_restart_command(deps)
                 log.info("restarting Caezen Home to install %s", deps.get("packages"))
             else:
-                cmd = helper_command(os.getpid(), os.getcwd(), [sys.executable, *sys.argv])
+                cmd = helper_command(os.getpid(), os.getcwd(), relaunch_argv())
             popen(cmd,
                   stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                   creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
