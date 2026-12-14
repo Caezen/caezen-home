@@ -10,6 +10,7 @@ from logging.handlers import RotatingFileHandler
 from pathlib import Path
 
 from caezen_data import APP_DIR, DATA_DIR
+from caezen_window import find_own_window
 
 LOG_PATH = DATA_DIR / "caezen_app.log"
 LOG_MAX_BYTES = 1_000_000
@@ -66,15 +67,13 @@ def apply_window_icon(title: str = WINDOW_TITLE, icon: Path = ICON_PATH) -> bool
     if sys.platform != "win32" or not icon.exists():
         return False
     user32 = ctypes.WinDLL("user32", use_last_error=True)
-    user32.FindWindowW.argtypes = [ctypes.c_wchar_p, ctypes.c_wchar_p]
-    user32.FindWindowW.restype = ctypes.c_void_p
     user32.GetSystemMetrics.argtypes = [ctypes.c_int]
     user32.LoadImageW.argtypes = [ctypes.c_void_p, ctypes.c_wchar_p, ctypes.c_uint, ctypes.c_int,
                                   ctypes.c_int, ctypes.c_uint]
     user32.LoadImageW.restype = ctypes.c_void_p
     user32.SendMessageW.argtypes = [ctypes.c_void_p, ctypes.c_uint, ctypes.c_size_t, ctypes.c_void_p]
     user32.SendMessageW.restype = ctypes.c_void_p
-    hwnd = user32.FindWindowW(None, title)
+    hwnd = find_own_window(title)  # by process too: an Explorer window titled "Caezen" must not get the icon
     if not hwnd:
         return False
     load = lambda cx, cy: user32.LoadImageW(None, str(icon), IMAGE_ICON, cx, cy, LR_LOADFROMFILE)
