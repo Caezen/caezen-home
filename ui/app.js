@@ -113,6 +113,9 @@ const CZ = (() => {
     catch (e) { toast("Something went wrong: " + (e && e.message ? e.message : e)); }
   }
 
+  const FOLDER_TIP = "Not on this computer yet — the folder is made when you start a chat";
+  // The folder is not on this computer yet (the project came from another one): the app makes it at the first chat.
+  const folderMark = (p, words) => (p.folder_missing ? `<span class="folderoff" role="img" aria-label="${FOLDER_TIP}" title="${FOLDER_TIP}">${ic("folder")}${words ? "Not on this computer yet" : ""}</span>` : "");
   // Rows for a list of projects and their visible sub-projects, depth first. A folded project keeps its caret but hides its rows.
   // Kept off the other computers: its own tick box in Edit, or the project above it. Icon alone in the rail; with words on the project page.
   const localMark = (p, words) => (p.local_only ? `<span class="localonly" role="img" aria-label="This computer only" title="This computer only">${ic("pc")}${words ? "This computer only" : ""}</span>` : "");
@@ -123,7 +126,7 @@ const CZ = (() => {
       const caret = kids.length || own.length
         ? `<button class="caret" type="button" data-toggle="${p.key}" aria-expanded="${open}" aria-label="${open ? "Fold" : "Unfold"} ${esc(p.name)}">${ic("chev")}</button>`
         : `<span class="caret-sp" aria-hidden="true"></span>`;
-      const row = `<div class="trow" style="--d:${Math.min(depth, 5)}"${CZRail.rowAttrs(p, sortMode)}>${caret}<button class="ritem${p.total_chats ? "" : " idle"}" type="button" data-view="${p.key}" style="--c:${p.color}" aria-current="${view === p.key}"><span class="dot"></span><span class="nm">${esc(p.name)}</span>${localMark(p)}<span class="need-dot" data-dot="${p.key}" hidden></span><span class="ct">${p.total_chats || ""}</span></button>${CZRail.moreBtn(p, sortMode)}</div>`;
+      const row = `<div class="trow" style="--d:${Math.min(depth, 5)}"${CZRail.rowAttrs(p, sortMode)}>${caret}<button class="ritem${p.total_chats ? "" : " idle"}" type="button" data-view="${p.key}" style="--c:${p.color}" aria-current="${view === p.key}"><span class="dot"></span><span class="nm">${esc(p.name)}</span>${localMark(p)}${folderMark(p)}<span class="need-dot" data-dot="${p.key}" hidden></span><span class="ct">${p.total_chats || ""}</span></button>${CZRail.moreBtn(p, sortMode)}</div>`;
       return row + (open ? CZRailChats.rows(p, own, depth) + treeRows(kids, shown, depth + 1) : "");
     }).join("");
   }
@@ -298,7 +301,7 @@ const CZ = (() => {
     const where = group ? `<div class="path">Group · add a folder in Edit to start chats here</div>`
       : `<div class="path"><span>${esc(p.path)}</span><button type="button" data-copypath="${esc(p.path)}" aria-label="Copy path" title="Copy path">${ic("copy")}</button></div>${repoRow(gitFor(p))}${healthSection(p.health)}`;
     $("main").innerHTML = `${crumbs(p)}${banner}
-      <div class="phead" style="--c:${p.color}"><div class="ptitle"><span class="dot"></span><h2>${esc(p.name)}</h2>${localMark(p, true)}</div>
+      <div class="phead" style="--c:${p.color}"><div class="ptitle"><span class="dot"></span><h2>${esc(p.name)}</h2>${localMark(p, true)}${folderMark(p, true)}</div>
         <div class="acts">${folderBtn}${ghBtn}${menuBtn}${subBtn}${newBtn}</div>${where}</div>
       ${subs}
       ${tabs}

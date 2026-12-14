@@ -88,13 +88,13 @@ def chat_by_id(data, cid):
 def test_get_data_has_the_ui_shape_with_assignment_and_session_keyed_live(h):
     data = h.api.get_data()
 
-    assert set(data) == {"projects", "chats", "live", "now", "suggestions", "projects_folder", "needs", "variant", "scan_failed", "term_chats"}
+    assert set(data) == {"projects", "chats", "live", "now", "suggestions", "projects_folder", "folder_known", "needs", "variant", "scan_failed", "term_chats"}
     assert data["now"] == NOW
     assert chat_by_id(data, "c1")["project"] == "work1"
     assert chat_by_id(data, "c2")["project"] == "alphaapp"
     assert chat_by_id(data, "c3")["project"] == "misc"
     assert set(chat_by_id(data, "c1")) == {"id", "title", "mtime", "msgs", "cwd", "project", "pinned", "archived", "job"}
-    assert set(data["projects"][0]) == {"key", "name", "path", "color", "sub", "misc", "keywords", "archived", "local_only", "local_only_own",
+    assert set(data["projects"][0]) == {"key", "name", "path", "color", "sub", "misc", "keywords", "archived", "local_only", "local_only_own", "folder_missing",
                                         "memory_count", "has_claude_md", "agent_count", "skill_count", "git", "health", "parent", "children", "depth",
                                         "is_group", "hidden", "total_chats", "total_memory", "child_home", "gather_count"}
     assert data["projects"][0]["keywords"] == ["alphaapp"]
@@ -241,13 +241,48 @@ def test_new_chat_runs_claude_in_the_project_folder(h):
     assert cwd == folder
 
 
-def test_new_chat_with_missing_folder_is_refused(h):
-    h.projects[0] = Project("alphaapp", "AlphaApp", str(h.tmp / "Nope"), "#8b7fe0", ("alphaapp",))
+def test_new_chat_makes_a_missing_project_folder_and_says_so(h):
+    folder = h.tmp / "Home" / "Misc2"  # a project shared from another computer: its folder was never made here
+    h.projects[0] = Project("alphaapp", "AlphaApp", str(folder), "#8b7fe0", ("alphaapp",))
+    result = h.api.new_chat("alphaapp")
+
+    assert result == {"ok": True, "message": f"Created the folder {folder} and started a new AlphaApp chat"}
+    assert folder.is_dir()
+    assert h.spawned[0][1] == str(folder)
+
+
+def test_new_chat_where_a_file_is_in_the_way_is_refused(h):
+    (h.tmp / "afile").write_text("x")
+    h.projects[0] = Project("alphaapp", "AlphaApp", str(h.tmp / "afile" / "Nope"), "#8b7fe0", ("alphaapp",))
     result = h.api.new_chat("alphaapp")
 
     assert result["ok"] is False
-    assert "Folder not found" in result["message"]
+    assert "Couldn't create the folder" in result["message"]
     assert h.spawned == []
+
+
+def test_open_folder_makes_a_missing_project_folder(h):
+    folder = h.tmp / "Apps" / "Fresh"
+    h.projects[0] = Project("alphaapp", "AlphaApp", str(folder), "#8b7fe0", ("alphaapp",))
+    result = h.api.open_folder("alphaapp")
+
+    assert result["ok"] is True and result["message"].startswith("Created the folder ")
+    assert folder.is_dir() and h.spawned[0][0] == ["explorer.exe", str(folder)]
+
+
+def test_a_group_still_has_no_folder_to_make(h):
+    h.projects[0] = Project("alphaapp", "AlphaApp", "", "#8b7fe0", ("alphaapp",))
+
+    assert "group" in h.api.new_chat("alphaapp")["message"].lower() and h.spawned == []
+
+
+def test_projects_json_flags_a_folder_that_is_not_on_this_computer(h):
+    h.projects[0] = Project("alphaapp", "AlphaApp", str(h.tmp / "Nope"), "#8b7fe0", ("alphaapp",))
+    flags = {p["key"]: p["folder_missing"] for p in h.api.get_data()["projects"]}
+
+    assert flags == {"alphaapp": True, "work1": False, "misc": False}
+    (h.tmp / "Nope").mkdir()
+    assert not {p["key"]: p["folder_missing"] for p in h.api.get_data()["projects"]}["alphaapp"]
 
 
 def test_new_chat_unknown_project_is_refused(h):

@@ -40,3 +40,12 @@ def test_the_memory_apps_override_is_an_absolute_path_or_nothing():
     assert memory_apps_override({"CAEZEN_HOME_MEMORY_APPS_DIR": "  "}) is None
     assert memory_apps_override({"CAEZEN_HOME_MEMORY_APPS_DIR": "Apps"}) is None
     assert memory_apps_override({"CAEZEN_HOME_MEMORY_APPS_DIR": r"D:\Apps"}) == Path(r"D:\Apps")
+
+
+def test_get_data_says_whether_a_projects_folder_is_known(tmp_path):
+    (tmp_path / "Home").mkdir()
+    live = Api(snapshot_loader=lambda: Snapshot(chats=[], live={}, errors=[]), projects_loader=lambda: [],
+               home_dir=tmp_path / "Home")
+    assert live.get_data()["folder_known"] is False
+    (tmp_path / "Home" / "Projects").mkdir()
+    assert live.get_data()["folder_known"] is True

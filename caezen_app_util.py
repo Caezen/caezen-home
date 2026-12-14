@@ -30,4 +30,5 @@ def _project_json(p: Project) -> dict:
         "key": p.key, "name": p.name, "path": p.path, "color": p.color,
         "sub": p.sub, "misc": p.misc, "keywords": list(p.keywords), "archived": p.archived,
         "local_only_own": p.local_only,
+        "folder_missing": bool(p.path) and not _isdir(p.path),  # shared from another computer; the folder is made at the first chat
     }

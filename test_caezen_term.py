@@ -6,6 +6,7 @@ test_caezen_term_ws.py.
 import queue
 from pathlib import Path
 
+from caezen_data import Project
 from caezen_term import TermManager
 from test_caezen_app import NOW, Harness
 
@@ -404,3 +405,13 @@ def test_term_open_chat_keeps_its_argv_and_records_the_resumed_chat_id(tmp_path)
     result = h.api.term_open("chat", "c2")
     assert spawner.procs[0].argv == [CLAUDE, "--resume", "c2"]
     assert result["session_id"] and h.api.term_list()["data"][0]["chat_id"] == "c2"  # recorded so the tab can follow /clear and /resume
+
+
+def test_term_open_new_chat_makes_a_missing_project_folder(tmp_path):
+    h, spawner, _ = make_api(tmp_path)
+    folder = tmp_path / "Apps" / "Shared"
+    h.projects[0] = Project("alphaapp", "AlphaApp", str(folder), "#8b7fe0", ("alphaapp",))
+    result = h.api.term_open("new", "alphaapp")
+
+    assert result["ok"] is True and result["message"].startswith("Created the folder ")
+    assert folder.is_dir() and spawner.procs[0].cwd == str(folder)
