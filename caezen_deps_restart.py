@@ -21,9 +21,16 @@ log = logging.getLogger("caezen_deps_restart")
 INSTALL_TIMEOUT = 10 * 60
 
 
-def command(spec: dict, python: str = None) -> list:
-    """The command line that starts the helper."""
-    return [python or sys.executable, __file__, json.dumps(spec)]
+def interpreter_flags(flags=None) -> list:
+    """The -E and -s this interpreter was started with, to start a helper the same way."""
+    flags = flags or sys.flags
+    return (["-E"] if flags.ignore_environment else []) + (["-s"] if flags.no_user_site else [])
+
+
+def command(spec: dict, python: str = None, flags: list = None) -> list:
+    """The command line that starts the helper: with this interpreter's -E/-s unless another python is named."""
+    own = python is None
+    return [python or sys.executable, *((interpreter_flags() if flags is None else flags) if own else []), __file__, json.dumps(spec)]
 
 
 def wait_for_exit(pid: int, timeout: float, alive=shared.pid_alive, sleep=time.sleep, clock=time.monotonic) -> bool:

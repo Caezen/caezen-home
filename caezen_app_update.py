@@ -36,6 +36,7 @@ from caezen_data import APP_DIR
 from caezen_deps import cancel_install
 from caezen_deps import ensure as ensure_deps
 from caezen_deps_restart import command as deps_restart_command
+from caezen_deps_restart import interpreter_flags
 from caezen_deps_run import LOCK_FILE, RESULT_FILE
 from caezen_local_register import server_python
 from caezen_win import LOG_PATH
@@ -94,12 +95,6 @@ def relaunch_argv(orig=None, executable: str = None) -> list:
     exe = executable or sys.executable
     orig = getattr(sys, "orig_argv", None) if orig is None else orig
     return [exe, *orig[1:]] if orig else [exe, *sys.argv]
-
-
-def interpreter_flags(flags=None) -> list:
-    """The -E and -s this interpreter was started with, to start the restart helper the same way."""
-    flags = flags or sys.flags
-    return (["-E"] if flags.ignore_environment else []) + (["-s"] if flags.no_user_site else [])
 
 
 def helper_command(pid: int, cwd: str, argv: list, python: str = None, timeout: int = WAIT_SECONDS, flags: list = None) -> list:

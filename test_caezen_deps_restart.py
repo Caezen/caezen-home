@@ -5,6 +5,7 @@ import json
 import subprocess
 import threading
 
+import caezen_app_update
 import caezen_deps_restart as helper
 import caezen_deps_run as shared
 from test_caezen_auto_update import make
@@ -155,3 +156,26 @@ def test_closing_the_window_kills_a_running_install(tmp_path, monkeypatch):
     host._deps_cancel = lambda: killed.append(1)
     host._stop_auto_update()
     assert killed == [1]
+
+
+def test_the_helper_starts_with_the_same_interpreter_flags_and_is_unchanged_without_them(tmp_path):
+    class F:
+        ignore_environment, no_user_site = 1, 1
+    class Plain:
+        ignore_environment, no_user_site = 0, 0
+    assert helper.interpreter_flags(F) == ["-E", "-s"] and helper.interpreter_flags(Plain) == []
+    flagged = helper.command(spec(tmp_path), flags=["-E", "-s"])
+    assert flagged[1:3] == ["-E", "-s"] and flagged[3].endswith("caezen_deps_restart.py") and json.loads(flagged[4])["pid"] == 4242
+    plain = helper.command(spec(tmp_path), flags=[])
+    assert plain[1].endswith("caezen_deps_restart.py") and len(plain) == 3  # a git checkout without flags: as before
+    assert helper.command(spec(tmp_path), python="py.exe", flags=["-E"])[:2] == ["py.exe", helper.__file__]
+
+
+def test_the_restart_with_packages_relaunches_with_the_original_flags(tmp_path, monkeypatch):
+    host = host_for_restart(tmp_path, monkeypatch, RESTART)
+    monkeypatch.setattr(caezen_app_update.sys, "orig_argv", ["pythonw", "-E", "-s", "app.py"], raising=False)
+    monkeypatch.setattr(helper, "interpreter_flags", lambda flags=None: ["-E", "-s"])
+    assert host.restart_app()["ok"] is True
+    cmd = host.popped[0]
+    assert cmd[1:3] == ["-E", "-s"] and cmd[3].endswith("caezen_deps_restart.py")
+    assert json.loads(cmd[4])["argv"] == [caezen_app_update.sys.executable, "-E", "-s", "app.py"]
