@@ -1,6 +1,6 @@
 # Third-party notices
 
-Caezen Home itself is MIT licensed (see LICENSE). It includes and uses the following third-party software.
+Caezen itself is MIT licensed (see LICENSE). It includes and uses the following third-party software.
 
 ## Included in this repository
 

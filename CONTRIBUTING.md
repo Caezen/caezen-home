@@ -1,6 +1,6 @@
 # Contributing
 
-Caezen Home is shared as it is. It does not take pull requests, issues or feature requests.
+Caezen is shared as it is. It does not take pull requests, issues or feature requests.
 
 You are welcome to fork it under the [MIT licence](LICENSE) and change your copy however you like. To report a
 security problem, see [SECURITY.md](SECURITY.md).
@@ -9,7 +9,7 @@ The rest of this page is for building and testing your own copy.
 
 ## Before you start
 
-Caezen Home runs on Windows 10 and 11 only. The tests need Windows too.
+Caezen runs on Windows 10 and 11 only. The tests need Windows too.
 
 ## Set up
 
