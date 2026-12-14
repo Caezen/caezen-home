@@ -80,6 +80,21 @@ const
   WebView2Key = 'SOFTWARE\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}';
   WebView2Url = 'https://developer.microsoft.com/microsoft-edge/webview2/';
 
+function OpenMutexW(DesiredAccess: Cardinal; InheritHandle: Boolean; Name: string): THandle;
+  external 'OpenMutexW@kernel32.dll stdcall';
+function CloseHandle(Handle: THandle): Boolean;
+  external 'CloseHandle@kernel32.dll stdcall';
+
+function AppMutexHeld: Boolean;
+var
+  H: THandle;
+begin
+  H := OpenMutexW($00100000, False, AppMutexName);  // SYNCHRONIZE
+  Result := H <> 0;
+  if Result then
+    CloseHandle(H);
+end;
+
 function LaunchAfterRequested: Boolean;
 var
   I: Integer;
@@ -105,27 +120,33 @@ begin
             HasWebView2Value(HKCU, WebView2Key);
 end;
 
-function InitializeSetup: Boolean;
+// Waits up to 30 s for the window to release its single-instance mutex (the in-app updater starts a silent install
+// and quits). Silent: carry on afterwards; the caller then stops anything still running from the install folder.
+// Interactive: say that Caezen Home will be closed and let the user back out. False means the user chose Cancel.
+function WaitForAppToClose(Silent: Boolean): Boolean;
 var
   Waited: Integer;
 begin
   Result := True;
-
-  // The in-app updater starts a silent install and quits; give the old window a moment to let go of its
-  // single-instance mutex. If it still holds it, PrepareToInstall closes whatever runs from the install folder.
   Waited := 0;
-  while CheckForMutexes(AppMutexName) and (Waited < 30000) do
+  while AppMutexHeld and (Waited < 30000) do
   begin
     Sleep(500);
     Waited := Waited + 500;
   end;
-  if CheckForMutexes(AppMutexName) then
+  if AppMutexHeld then
   begin
-    if WizardSilent then
+    if Silent then
       Log('Caezen Home still holds its mutex after 30 s; it will be closed from the install folder.')
-    else if MsgBox('Caezen Home is running. Please close it, then choose OK to continue.', mbInformation, MB_OKCANCEL) = IDCANCEL then
+    else if MsgBox('Caezen Home is running. It will be closed now so this can continue.' + #13#10#13#10 +
+                   'Choose OK to close it, or Cancel to stop.', mbConfirmation, MB_OKCANCEL) = IDCANCEL then
       Result := False;
   end;
+end;
+
+function InitializeSetup: Boolean;
+begin
+  Result := WaitForAppToClose(WizardSilent);
 
   if Result and (not WebView2Installed) then
   begin
@@ -174,5 +195,15 @@ begin
     Exit;
   end;
   if DirExists(Dir + '\python') then
+    StopProcessesUnder(Dir + '\python');
+end;
+
+function InitializeUninstall: Boolean;
+var
+  Dir: string;
+begin
+  Dir := RemoveBackslash(ExpandConstant('{app}'));
+  Result := WaitForAppToClose(UninstallSilent);
+  if Result and (Pos('''', Dir) = 0) and DirExists(Dir + '\python') then
     StopProcessesUnder(Dir + '\python');
 end;

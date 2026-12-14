@@ -4,7 +4,7 @@ updates:
     directory: "/"
     schedule:
       interval: weekly
-  - package-ecosystem: pip
-    directory: "/"
-    schedule:
-      interval: weekly
+  # No pip entry: the Windows installer installs from the hashed packaging/requirements.lock, which Dependabot cannot
+  # regenerate (it is built by `uv pip compile`), so a bump of requirements.txt alone would fail the stale-lock check.
+  # The refresh-requirements workflow bumps both files monthly. Dependabot security alerts still open pull requests
+  # for requirements.txt; run that workflow with the PR's branch to fix the lock (see packaging/README.md).

@@ -203,10 +203,14 @@ Assert-That (-not (Test-Path (Join-Path $install 'python\stale.txt'))) 'old pyth
 Assert-That (Test-Path $py) 'python is back after upgrade'
 
 # Uninstall
-Write-Host '== Uninstall'
+Write-Host '== Uninstall with a process running from python\'
+$sleeper = Start-Process -FilePath $py -ArgumentList '-c', '"import time; time.sleep(600)"' -PassThru
+Start-Sleep -Seconds 2
+Assert-That (-not $sleeper.HasExited) 'a python.exe from the install is running before uninstall'
 $p = Start-Process -FilePath (Join-Path $install 'unins000.exe') -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -Wait -PassThru
 Assert-That ($p.ExitCode -eq 0) 'uninstaller exited 0'
 Assert-That (Wait-Until { -not (Test-Path $install) }) 'install folder is gone'
+Assert-That ($sleeper.WaitForExit(30000)) 'the uninstaller stopped the process running from python\'
 Assert-That (-not (Test-Path $lnk)) 'Start Menu shortcut is gone'
 Assert-That (Test-Path (Join-Path $data 'keep-me.txt')) 'the throwaway data folder survived'
 Assert-That (Test-Path $sentinel) 'the real data folder (~\.claude\caezen) survived'
