@@ -1,4 +1,4 @@
-"""Tests for scripts/list_chats.py, the helper that lists Claude Code transcripts for Caezen Home.
+"""Tests for scripts/list_chats.py, the helper that lists Claude Code transcripts for Caezen.
 
 It runs as a subprocess, the way the app runs it (python -I), over temp folders, with HOME pointed at a temp
 profile so the observer skip never reads the real ~/.claude-mem.

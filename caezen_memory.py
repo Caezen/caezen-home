@@ -1,4 +1,4 @@
-"""Read-only view of Claude Code's per-project memory for Caezen Home.
+"""Read-only view of Claude Code's per-project memory for Caezen.
 
 Claude Code keeps notes for each project folder in ~/.claude/projects/<encoded>/memory/:
 MEMORY.md is the index and each other *.md is one note. The encoded name replaces every

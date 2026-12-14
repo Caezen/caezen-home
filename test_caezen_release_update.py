@@ -30,7 +30,7 @@ class Resp(io.BytesIO):
 
 
 def release(tag="v1.1.0", pre=False, draft=False, exe=True, sha=True, html=None):
-    name = f"CaezenHome-Setup-{tag[1:]}.exe"
+    name = f"Caezen-Setup-{tag[1:]}.exe"
     assets = []
     if exe:
         assets.append({"name": name, "size": len(BODY), "browser_download_url": f"{BASE}{tag}/{name}"})
@@ -66,9 +66,9 @@ def test_a_newer_stable_release_is_available_and_the_request_is_polite():
     net = Net({ru.LATEST_URL: js(release("v1.1.0"))})
     r = ru.check("1.0.0", False, net)
     assert r["state"] == "available" and r["message"] == "Version 1.1.0 is available"
-    assert str(r["release"].version) == "1.1.0" and r["release"].installer_name == "CaezenHome-Setup-1.1.0.exe"
+    assert str(r["release"].version) == "1.1.0" and r["release"].installer_name == "Caezen-Setup-1.1.0.exe"
     url, headers, timeout = net.calls[0]
-    assert headers == {"User-Agent": "CaezenHome/1.0.0", "Accept": "application/vnd.github+json"} and timeout == 10
+    assert headers == {"User-Agent": "Caezen/1.0.0", "Accept": "application/vnd.github+json"} and timeout == 10
 
 
 @pytest.mark.parametrize("have", ["1.1.0", "2.0.0"])
@@ -104,7 +104,7 @@ def test_a_release_without_both_exact_assets_or_with_a_bad_link_is_never_offered
 
 def test_assets_must_match_the_contract_names_for_that_version():
     rel = release("v1.1.0")
-    rel["assets"][0]["name"] = "CaezenHome-Setup-1.0.0.exe"
+    rel["assets"][0]["name"] = "Caezen-Setup-1.0.0.exe"
     assert ru.release_from(rel) is None
     rel = release("v1.1.0")
     rel["assets"][1]["browser_download_url"] = "https://evil.example/Caezen/caezen-home/releases/download/x"
@@ -157,7 +157,7 @@ def test_wrong_hash_is_refused_and_nothing_is_left_behind(tmp):
     assert not (tmp / "d").exists()
 
 
-@pytest.mark.parametrize("text", ["", "nothex  CaezenHome-Setup-1.1.0.exe", HASH + "  CaezenHome-Setup-9.9.9.exe"])
+@pytest.mark.parametrize("text", ["", "nothex  Caezen-Setup-1.1.0.exe", HASH + "  Caezen-Setup-9.9.9.exe"])
 def test_a_checksum_for_another_file_or_malformed_is_refused(tmp, text):
     rel, net = rel_and_net(hash_text=text)
     with pytest.raises(ru.ReleaseError):
@@ -307,8 +307,8 @@ def test_an_unreadable_signature_is_logged_with_what_powershell_said(tmp_path, c
 
 
 def test_the_installer_command_line_is_exact_and_detached(tmp_path):
-    assert ru.installer_command(r"C:\t\CaezenHome-Setup-1.1.0.exe") == [
-        r"C:\t\CaezenHome-Setup-1.1.0.exe", "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/CLOSEAPPLICATIONS", "/LAUNCHAFTER"]
+    assert ru.installer_command(r"C:\t\Caezen-Setup-1.1.0.exe") == [
+        r"C:\t\Caezen-Setup-1.1.0.exe", "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/CLOSEAPPLICATIONS", "/LAUNCHAFTER"]
     exe = tmp_path / "x.exe"
     exe.write_bytes(BODY)
     good = ru.Downloaded(exe, HASH, len(BODY))
@@ -359,7 +359,7 @@ def test_the_redirect_guard_checks_every_hop():
 
 
 def test_a_checksum_file_with_a_byte_order_mark_is_read():
-    assert ru.parse_hash("\ufeff" + HASH + "  CaezenHome-Setup-1.1.0.exe\n", "CaezenHome-Setup-1.1.0.exe") == HASH
+    assert ru.parse_hash("\ufeff" + HASH + "  Caezen-Setup-1.1.0.exe\n", "Caezen-Setup-1.1.0.exe") == HASH
 
 
 def test_a_tag_with_a_prerelease_part_is_a_prerelease_even_if_the_flag_is_off():

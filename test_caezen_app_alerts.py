@@ -1,4 +1,4 @@
-"""Tests for the alert methods on the Caezen Home bridge (caezen_app_alerts, mixed into caezen_app.Api).
+"""Tests for the alert methods on the Caezen bridge (caezen_app_alerts, mixed into caezen_app.Api).
 
 Fake background listings, a recording toast and a fake terminal spawner stand in for the real things.
 """
@@ -55,7 +55,7 @@ def test_a_chat_that_needs_input_appears_on_the_needs_row_and_is_toasted_once(tm
     for _ in range(3):
         api._alerts.tick()
 
-    assert toasts == ["Caezen Home · Fix the build needs you"]
+    assert toasts == ["Caezen · Fix the build needs you"]
     assert api._needs() == [{"sid": "a", "kind": "needs_input", "title": "Fix the build", "at": api._now()}]
 
 
@@ -108,7 +108,7 @@ def test_usage_reports_when_an_alert_last_fired(tmp_path):
     monitor.refresh()
     api._alerts.tick()
 
-    assert toasts == ["Caezen Home · Usage 80%"]
+    assert toasts == ["Caezen · Usage 80%"]
     assert api.usage()["alert_at"] == api._now()
 
 
@@ -187,7 +187,7 @@ def test_the_needs_row_names_a_job_by_its_job_name_never_as_bare_chat(tmp_path):
     api._alerts.tick()
 
     assert [r["title"] for r in api._needs()] == ["folder-moves-projects-json"]
-    assert toasts == ["Caezen Home · folder-moves-projects-json needs you"]
+    assert toasts == ["Caezen · folder-moves-projects-json needs you"]
 
 
 def test_a_nameless_job_with_no_chat_row_is_labelled_with_its_short_id(tmp_path):
@@ -199,4 +199,4 @@ def test_a_nameless_job_with_no_chat_row_is_labelled_with_its_short_id(tmp_path)
     api._alerts.tick()
 
     assert [r["title"] for r in api._needs()] == ["Background chat ab12cd34"]
-    assert toasts == ["Caezen Home · Background chat ab12cd34 needs you"]
+    assert toasts == ["Caezen · Background chat ab12cd34 needs you"]

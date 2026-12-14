@@ -1,4 +1,4 @@
-"""Chat search methods for the Caezen Home bridge, mixed into caezen_app.Api: start a search of the chats' text,
+"""Chat search methods for the Caezen bridge, mixed into caezen_app.Api: start a search of the chats' text,
 poll it, and let a newer search cancel the older one. Uses Api's _current, _lock, _assign_path, _chat_state_path
 and _memory_root, so it does not import caezen_app.
 """

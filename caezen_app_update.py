@@ -1,4 +1,4 @@
-"""Update-notice methods for the Caezen Home bridge, mixed into caezen_app.Api: tells the page when the code on disk
+"""Update-notice methods for the Caezen bridge, mixed into caezen_app.Api: tells the page when the code on disk
 is newer than the code this window started with (merge-ready.sh pulls main under a running app), and restarts the
 app on request.
 
@@ -315,7 +315,7 @@ class UpdateActions(ReleaseActions):
             popen = getattr(self, "_update_popen", None) or subprocess.Popen
             if deps and deps.get("install_on_restart"):  # a package the app has loaded must change: installed after we exit
                 cmd = self._deps_restart_command(deps)
-                log.info("restarting Caezen Home to install %s", deps.get("packages"))
+                log.info("restarting Caezen to install %s", deps.get("packages"))
             else:
                 cmd = helper_command(os.getpid(), os.getcwd(), relaunch_argv())
             popen(cmd,
@@ -324,6 +324,6 @@ class UpdateActions(ReleaseActions):
         except OSError as exc:
             log.exception("could not start the restart helper")
             return {"ok": False, "message": f"Couldn't restart: {exc}"}
-        log.info("restarting Caezen Home")
+        log.info("restarting Caezen")
         threading.Timer(0.3, close).start()  # after this call has answered the page
         return {"ok": True, "message": ""}

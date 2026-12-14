@@ -1,4 +1,4 @@
-"""Moves a Caezen Home project: its folder on disk, then everything keyed to that path.
+"""Moves a Caezen project: its folder on disk, then everything keyed to that path.
 
 plan_move describes the move and changes nothing. apply_move re-plans, refuses any blocker, checks the folders are
 not in use, backs up every file it will touch, then carries out the steps in order: create group folders, rename
@@ -180,7 +180,7 @@ def _apply(plan, rows: list, roots: MoveRoots, key: str, new_parent: str, messag
 
 
 def interrupted_moves(backup_root) -> list:
-    """Moves whose backup manifest still says running: Caezen Home was closed or crashed part-way through them."""
+    """Moves whose backup manifest still says running: Caezen was closed or crashed part-way through them."""
     root = Path(backup_root)
     if not root.is_dir():
         return []

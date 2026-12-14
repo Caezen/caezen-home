@@ -1,4 +1,4 @@
-"""Memory notes through the Caezen Home bridge: save, edit, delete, and the refusals the page can see.
+"""Memory notes through the Caezen bridge: save, edit, delete, and the refusals the page can see.
 
 The project folder and Claude's projects folder are temp folders; nothing real is read or written.
 """

@@ -1,4 +1,4 @@
-"""How this copy of Caezen Home was put on the computer, and its version.
+"""How this copy of Caezen was put on the computer, and its version.
 
   installed  laid down by the installer: <app>/INSTALLED.json holds {"version", "commit", "built_at"} and there is no .git
   git        a git checkout (the developer's way): updates itself from GitHub

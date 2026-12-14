@@ -1,4 +1,4 @@
-"""Git facts for Caezen Home projects: whether a folder is a repo, its branch, and where its remote points.
+"""Git facts for Caezen projects: whether a folder is a repo, its branch, and where its remote points.
 
 `inspect` runs git (list argv, short timeouts) and `visibility` asks gh, both through injectable
 `which` and `run` so tests can fake them. GitCache keeps the answers per folder and fills them in

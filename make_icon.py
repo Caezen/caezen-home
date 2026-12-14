@@ -1,4 +1,4 @@
-"""Draws the Caezen Home app icon: a white CZ monogram on a rounded Caezen steel-teal square.
+"""Draws the Caezen app icon: a white CZ monogram on a rounded Caezen steel-teal square.
 
 The letter shapes come from assets/cz-mark.png (a greyscale mask cut from the CZ monogram artwork).
 Every size is drawn on its own at 8x and reduced once, so the 16 px image is not a shrunken 256 px;

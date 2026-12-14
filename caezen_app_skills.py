@@ -1,4 +1,4 @@
-"""Skills methods for the Caezen Home bridge, mixed into caezen_app.Api: the Skills page, each project's skills and
+"""Skills methods for the Caezen bridge, mixed into caezen_app.Api: the Skills page, each project's skills and
 the on/off switches (the settings work is in caezen_skill_switch).
 
 open_skill_file opens only a SKILL.md that one of the skill folders holds. set_skill_on and set_plugin_on change only

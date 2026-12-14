@@ -1,4 +1,4 @@
-"""To-do methods for the Caezen Home bridge, mixed into caezen_app.Api: a project's to-do list (todo.md in its Claude memory
+"""To-do methods for the Caezen bridge, mixed into caezen_app.Api: a project's to-do list (todo.md in its Claude memory
 folder) and the changes the To-do tab and the Parked page make to it. The file work is in caezen_todo_store, the text in
 caezen_todo. Every call answers {ok, message, items, exists} with the list as it is after the call, so the page can
 redraw from it; a refusal is ok: false with the reason. When an item's id is not in the file any more (a chat changed it)

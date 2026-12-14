@@ -1,4 +1,4 @@
-"""Shares Caezen Home's user data between machines through the optional claude-memory repo.
+"""Shares Caezen's user data between machines through the optional claude-memory repo.
 
 The synced copy lives in <claude-memory>\\_caezen-home\\ as projects.json, assign.json and chat-state.json,
 with meta.json holding the newest save time and the machine that made it. Paths in the synced copy are
@@ -166,13 +166,13 @@ class CaezenSync(LiveSync):
         self._reconcile_pending = True
         self._conflict = None  # nothing is shared while paused, so no stale conflict note
         if not self._paused_logged:
-            log.info("Caezen Home data is not shared: %s", "sync is turned off on this computer" if self.switched_off
+            log.info("Caezen data is not shared: %s", "sync is turned off on this computer" if self.switched_off
                      else "no Projects folder is chosen on this computer")
             self._paused_logged = True
 
     def _skip_missing_repo(self) -> None:
         if not self._missing_logged:
-            log.info("claude-memory not found at %s; Caezen Home data is not shared", self.repo_dir)
+            log.info("claude-memory not found at %s; Caezen data is not shared", self.repo_dir)
             self._missing_logged = True
 
     def _stamp(self) -> str:
@@ -451,7 +451,7 @@ class CaezenSync(LiveSync):
             backup.mkdir(parents=True)
             for name in existing:
                 (backup / name).write_bytes((self.data_dir / name).read_bytes())
-            log.info("backed up local Caezen Home data to %s before importing", backup)
+            log.info("backed up local Caezen data to %s before importing", backup)
         for name, text in texts.items():
             _write_atomic(self.data_dir / name, text)
         self._write_local_state(meta["saved_at"], str(meta.get("machine", "")), self._payload())

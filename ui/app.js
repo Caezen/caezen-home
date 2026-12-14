@@ -1,4 +1,4 @@
-/* Caezen Home page logic: rail, Home, project view and the shared helpers on window.CZ.
+/* Caezen page logic: rail, Home, project view and the shared helpers on window.CZ.
    In the app, window.pywebview.api supplies data and runs actions. In the preview, the snapshot
    stands in and projects.js keeps its changes in memory. */
 const CZ = (() => {

@@ -1,6 +1,6 @@
 """The usage feed: the plan limits Claude Code's status line hands to scripts/statusline_feed.py, read by caezen_usage.
 
-The status line writes usage-feed.json in the Caezen Home data folder each time Claude Code refreshes it. This
+The status line writes usage-feed.json in the Caezen data folder each time Claude Code refreshes it. This
 module reads that file (only again when it changes) and turns its rate_limits into the same shape the usage
 endpoint returns, so caezen_usage parses both the same way. It never makes a request and never holds a token.
 """
@@ -104,5 +104,5 @@ class FeedWatch:
 
 
 def default_feed() -> FeedWatch:
-    """The feed in the Caezen Home data folder, which the app reads with its usage monitor."""
+    """The feed in the Caezen data folder, which the app reads with its usage monitor."""
     return FeedWatch(DATA_DIR / FEED_NAME)

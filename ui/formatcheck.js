@@ -1,4 +1,4 @@
-/* Caezen Home early warning for a changed Claude Code chat file format: a dismissible banner under the top bar
+/* Caezen early warning for a changed Claude Code chat file format: a dismissible banner under the top bar
    when the app can no longer read some or all chats. In the app it asks window.pywebview.api.chat_format_status();
    in the preview it shows nothing unless window.CAEZEN_SNAPSHOT.format_status is set (so tests can drive it).
    Dismissing hides the banner until the status or Claude Code version changes (the backend remembers it). */
@@ -7,7 +7,7 @@ const CZFormat = (() => {
   const isApp = () => !!(window.pywebview && window.pywebview.api);
   const POLL_MS = 5 * 60 * 1000;
   const MAX_EXAMPLES = 5;
-  const SAFE = "Your chats are safe — this only affects what Caezen Home can show.";
+  const SAFE = "Your chats are safe — this only affects what Caezen can show.";
   let status = null;       // the last status the page got
   let detailsOpen = false;
   let painted = null;      // what is on screen, so an unchanged status doesn't repaint (and re-announce) the banner

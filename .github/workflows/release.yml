@@ -1,4 +1,4 @@
-# Builds the Windows installer for Caezen Home.
+# Builds the Windows installer for Caezen.
 #  - Tag push v*.*.* (a pre-release tag such as v1.0.0-rc.1 is fine): build, test-install on the runner, then create a
 #    DRAFT GitHub release with the installer and its SHA-256. Nothing is ever published automatically.
 #  - Manual run (workflow_dispatch, with a version): the same build and tests, but the installer is only kept as a
@@ -101,9 +101,9 @@ jobs:
           VERSION: ${{ steps.ver.outputs.version }}
         run: |
           $out = Join-Path $PWD 'dist'
-          & $env:ISCC "/DAppVersion=$env:VERSION" "/DSourceDir=$out\Caezen Home" "/DOutputDir=$out" packaging\caezen-home.iss
+          & $env:ISCC "/DAppVersion=$env:VERSION" "/DSourceDir=$out\Caezen" "/DOutputDir=$out" packaging\caezen-home.iss
           if ($LASTEXITCODE -ne 0) { throw 'iscc failed' }
-          Get-Item "$out\CaezenHome-Setup-*.exe" | ForEach-Object { "{0}: {1:N1} MB" -f $_.Name, ($_.Length / 1MB) }
+          Get-Item "$out\Caezen-Setup-*.exe" | ForEach-Object { "{0}: {1:N1} MB" -f $_.Name, ($_.Length / 1MB) }
 
       # Signing secrets are only handed to tag builds; pull requests and manual runs never see them.
       - name: Check whether signing is set up
@@ -133,13 +133,13 @@ jobs:
           endpoint: ${{ vars.TRUSTED_SIGNING_ENDPOINT }}
           signing-account-name: ${{ vars.TRUSTED_SIGNING_ACCOUNT }}
           certificate-profile-name: ${{ vars.TRUSTED_SIGNING_PROFILE }}
-          files: ${{ github.workspace }}\dist\CaezenHome-Setup-${{ steps.ver.outputs.version }}.exe
+          files: ${{ github.workspace }}\dist\Caezen-Setup-${{ steps.ver.outputs.version }}.exe
 
       - name: Test install, smoke test, upgrade and uninstall
         shell: pwsh
         env:
           VERSION: ${{ steps.ver.outputs.version }}
-        run: ./packaging/install-test.ps1 -Installer "dist\CaezenHome-Setup-$env:VERSION.exe" -Version $env:VERSION
+        run: ./packaging/install-test.ps1 -Installer "dist\Caezen-Setup-$env:VERSION.exe" -Version $env:VERSION
 
       - name: Upload logs when the install test fails
         if: failure()
@@ -154,17 +154,17 @@ jobs:
         env:
           VERSION: ${{ steps.ver.outputs.version }}
         run: |
-          $name = "CaezenHome-Setup-$env:VERSION.exe"
+          $name = "Caezen-Setup-$env:VERSION.exe"
           $hash = (Get-FileHash "dist\$name" -Algorithm SHA256).Hash.ToLower()
           [IO.File]::WriteAllText("$PWD\dist\$name.sha256", "$hash  $name`n")
           "$hash  $name"
 
       - uses: actions/upload-artifact@v7
         with:
-          name: CaezenHome-Setup-${{ steps.ver.outputs.version }}
+          name: Caezen-Setup-${{ steps.ver.outputs.version }}
           path: |
-            dist/CaezenHome-Setup-*.exe
-            dist/CaezenHome-Setup-*.exe.sha256
+            dist/Caezen-Setup-*.exe
+            dist/Caezen-Setup-*.exe.sha256
           if-no-files-found: error
 
       - name: Hand the files to the release job
@@ -173,8 +173,8 @@ jobs:
         with:
           name: release-files
           path: |
-            dist/CaezenHome-Setup-*.exe
-            dist/CaezenHome-Setup-*.exe.sha256
+            dist/Caezen-Setup-*.exe
+            dist/Caezen-Setup-*.exe.sha256
 
   draft-release:
     needs: build
@@ -195,4 +195,4 @@ jobs:
         run: |
           flags=""
           case "$TAG" in *-*) flags="--prerelease" ;; esac
-          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --draft --generate-notes --title "Caezen Home ${TAG#v}" $flags files/*
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --draft --generate-notes --title "Caezen ${TAG#v}" $flags files/*

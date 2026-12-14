@@ -1,11 +1,11 @@
-/* Caezen Home "reopen your chat tabs from last time". Two halves:
+/* Caezen "reopen your chat tabs from last time". Two halves:
    - Saving: term.js calls CZ.reopen.changed() whenever the open chat tabs change; a debounced save sends the chat ids in
      tab order, and which chat was in front, to the app (save_open_tabs). Terminals die with the app, only the list lives on.
      The saved list changes ONLY when the person opens, closes, reorders or switches tabs on purpose: nothing is saved
      before such a change on this page, nor while the offer is still waiting for an answer, and adopting terminals that
      survived a page reload is not a change.
    - Start-up: the app says which saved chats still exist and are not archived (open_tabs_offer), and the setting
-     reopen_mode ("When Caezen Home starts"): "auto" reopens them straight away with no banner and a short toast,
+     reopen_mode ("When Caezen starts"): "auto" reopens them straight away with no banner and a short toast,
      "ask" shows a quiet banner and nothing opens until the person clicks Reopen, "off" does nothing. Chats already
      open (terminals that survived a page reload) are never opened twice. Preview mode reads
      window.CAEZEN_SNAPSHOT.open_tabs = {chats: [{id, title, project}], active} and .reopen_mode (default "ask", so a

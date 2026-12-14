@@ -1,4 +1,4 @@
-"""Data layer for Caezen Home: config, chat and live-session loaders, grouping rules.
+"""Data layer for Caezen: config, chat and live-session loaders, grouping rules.
 
 Nothing here touches the UI. Loaders take an injectable `run` so tests can fake subprocesses.
 """

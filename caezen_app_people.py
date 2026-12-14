@@ -1,4 +1,4 @@
-"""People page methods for the Caezen Home bridge, mixed into caezen_app.Api: list, read, add, edit and delete the person
+"""People page methods for the Caezen bridge, mixed into caezen_app.Api: list, read, add, edit and delete the person
 notes (caezen_people_notes) and change the company structure (caezen_people_structure). Allowed in every window,
 variants included. Refusals come back as ok: false with a plain-English message. The page asks people_stamp every few
 seconds and reloads when it changes, so edits made by Claude or another window show up.

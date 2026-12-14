@@ -98,7 +98,7 @@ def test_the_helper_command_is_python_script_and_one_json_argument(tmp_path):
 
 # ---- the bridge ------------------------------------------------------------------------------------------------------
 
-RESTART = {"state": "restart", "packages": ["pywin32"], "message": "Restart Caezen Home to install pywin32 312", "command": "",
+RESTART = {"state": "restart", "packages": ["pywin32"], "message": "Restart Caezen to install pywin32 312", "command": "",
            "install_on_restart": True, "pins": ["pywin32==312"]}
 
 

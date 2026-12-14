@@ -1,4 +1,4 @@
-"""Writes Claude Code memory notes for Caezen Home: add, edit, rename and delete one note in a project's memory folder,
+"""Writes Claude Code memory notes for Caezen: add, edit, rename and delete one note in a project's memory folder,
 and keep MEMORY.md in step. caezen_memory reads these folders; this is the only module that writes to them.
 
 A note is <slug>.md with a frontmatter block in Claude Code's format: name, description and metadata.type. When an

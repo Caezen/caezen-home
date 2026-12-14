@@ -1,6 +1,6 @@
 """Early warning for Claude Code changing its chat file format.
 
-Caezen Home lists chats by reading Claude Code's internal transcripts (~/.claude/projects/<folder>/<id>.jsonl, see
+Caezen lists chats by reading Claude Code's internal transcripts (~/.claude/projects/<folder>/<id>.jsonl, see
 scripts/list_chats.py). Claude Code says those files change between versions, so a release can quietly make chats
 vanish here. This module looks at what the reader sees and says so in plain English: ok, warning or broken.
 
@@ -50,7 +50,7 @@ RELIED_ON = {
 }
 RELIED_TYPES = ("user", "custom-title", "ai-title", "summary", "tool_result", "text")  # entry types, then part types
 RAW_FILTERS = (RAW_USER, '"custom-title"', '"ai-title"', '"summary"')  # a line without one of these is never parsed
-BAD_SHAPE_REASON = "Claude Code changed how it writes chat entries: its prompts no longer match what Caezen Home looks for"
+BAD_SHAPE_REASON = "Claude Code changed how it writes chat entries: its prompts no longer match what Caezen looks for"
 ORPHAN_REASON = "it has messages, but none are typed 'user', so no prompt is found"
 ORPHAN_MIN = 3  # this many reply-only files, and a quarter of all chats, reads as a format change
 FIELD_LABELS = {"timestamp": "timestamp", "cwd": "folder (cwd)"}

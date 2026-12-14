@@ -1,4 +1,4 @@
-/* Caezen Home preview data: what stands in for the app when the page is opened without it (the browser tests, index.html on
+/* Caezen preview data: what stands in for the app when the page is opened without it (the browser tests, index.html on
    its own). Sample repo facts, sample chat states, and relink(), which gives sample projects the tree fields the app computes
    in Python. Loaded before app.js; app.js calls these only when there is no app. */
 const CZPreview = (() => {

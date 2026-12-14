@@ -1,4 +1,4 @@
-"""The registry of Caezen Home's settings: one list, read by the loader, the validator and the Settings page.
+"""The registry of Caezen's settings: one list, read by the loader, the validator and the Settings page.
 
 How to add a setting
     1. Add ONE entry to SETTINGS below: key, section, label, help, type ("bool", "choice" or "folder"), default, and
@@ -50,18 +50,18 @@ SHORTCUTS = (
     {"keys": ["Drag"], "what": "Drag a project to reorder it among its siblings", "where": "Rail"},
 )
 TYPES = ("bool", "choice", "folder", "startup", "url", "model")
-VARIANT_REASON = "Set by the main Caezen Home window."
+VARIANT_REASON = "Set by the main Caezen window."
 
 SETTINGS = [
     {"key": "theme", "section": "General", "label": "Theme",
      "help": "Light or dark. Match Windows follows your Windows app mode.",
      "type": "choice", "default": "system", "variants": True,  # a theme saved in a --variant window reaches the others on restart
      "choices": [("system", "Match Windows"), ("light", "Light"), ("dark", "Dark")]},
-    {"key": "start_with_windows", "section": "General", "label": "Start Caezen Home when I sign in",
+    {"key": "start_with_windows", "section": "General", "label": "Start Caezen when I sign in",
      "help": "Adds a shortcut to your Startup folder. Turn it off to remove it.",
      "type": "startup", "default": False, "variants": False},
     {"key": "auto_update", "section": "General", "label": "Update automatically from GitHub",
-     "help": "Checks every 15 minutes and pulls new versions of Caezen Home when it's safe. You still choose when to restart.",
+     "help": "Checks every 15 minutes and pulls new versions of Caezen when it's safe. You still choose when to restart.",
      "type": "bool", "default": True, "variants": False},
     {"key": "prerelease_updates", "section": "General", "label": "Get pre-release versions",
      "help": "Also offer test versions before they reach everyone. Only for installed copies; off is the safe choice.",
@@ -69,12 +69,12 @@ SETTINGS = [
     {"key": "rail_chats", "section": "General", "label": "Show chats in the sidebar",
      "help": "List each project's chats under it in the sidebar.",
      "type": "bool", "default": False, "variants": True},
-    {"key": "reopen_mode", "section": "Chats", "label": "When Caezen Home starts",
+    {"key": "reopen_mode", "section": "Chats", "label": "When Caezen starts",
      "help": "What to do with the chats that were open when you last closed it.",
      "type": "choice", "default": "auto", "variants": True,
      "choices": [("auto", "Reopen my chats"), ("ask", "Ask me first"), ("off", "Don't reopen")]},
     {"key": "reopen_limit", "section": "Chats", "label": "Reopen automatically up to",
-     "help": "With more chats than this, Caezen Home asks first instead of opening them all.",
+     "help": "With more chats than this, Caezen asks first instead of opening them all.",
      "type": "choice", "default": "8", "variants": True,
      "choices": [("4", "4 chats"), ("8", "8 chats"), ("16", "16 chats")]},
     {"key": "ask_chat_name", "section": "Chats", "label": "Ask for a name and options when starting a new chat",
@@ -107,7 +107,7 @@ SETTINGS = [
      "help": "A desktop notification when a background chat is waiting for your answer.",
      "type": "bool", "default": True, "variants": True},
     {"key": "taskbar_badge", "section": "Notifications", "label": "Taskbar badge when a chat needs you",
-     "help": "A small orange dot on the Caezen Home button in the taskbar while a background chat is waiting for you.",
+     "help": "A small orange dot on the Caezen button in the taskbar while a background chat is waiting for you.",
      "type": "bool", "default": True, "variants": True},
     {"key": "finished", "section": "Notifications", "label": "When a background chat finishes",
      "help": "A desktop notification when a background chat is done.",
@@ -124,7 +124,7 @@ SETTINGS = [
      "type": "choice", "default": "15", "variants": True,
      "choices": [("off", "Never"), ("5", "Every 5 minutes"), ("15", "Every 15 minutes"), ("60", "Every hour")]},
     {"key": "projects_folder", "section": "Projects & Git", "label": "Projects folder",
-     "help": "Where new projects and groups go, and where Caezen Home looks for folders to suggest. "
+     "help": "Where new projects and groups go, and where Caezen looks for folders to suggest. "
              "Each computer has its own. "
              "Projects already in the old folder keep their paths; changing this doesn't move anything.",
      "type": "folder", "default": "", "variants": False},  # "" = automatic: see caezen_projects.projects_folder

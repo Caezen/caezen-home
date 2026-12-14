@@ -1,4 +1,4 @@
-"""Settings page methods for the Caezen Home bridge, mixed into caezen_app.Api: the registry laid out for the page,
+"""Settings page methods for the Caezen bridge, mixed into caezen_app.Api: the registry laid out for the page,
 saving one setting, and opening the data folder or the log. Saving goes through the alert settings path, so the
 alerts watcher sees a change at once. How settings are added is explained at the top of caezen_settings.py.
 """
@@ -17,7 +17,7 @@ from caezen_win import LOG_PATH
 log = logging.getLogger("caezen_app")
 
 INSTALLED_UPDATE_LABEL = "Check for new versions"
-INSTALLED_UPDATE_HELP = ("Looks for a new version of Caezen Home every 6 hours and shows a banner. "
+INSTALLED_UPDATE_HELP = ("Looks for a new version of Caezen every 6 hours and shows a banner. "
                          "Nothing is installed until you click Update now.")
 
 

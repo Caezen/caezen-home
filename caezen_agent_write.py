@@ -1,4 +1,4 @@
-"""Adds, edits and deletes Claude Code agent files for Caezen Home, and keeps their tier role in set-tier.ps1.
+"""Adds, edits and deletes Claude Code agent files for Caezen, and keeps their tier role in set-tier.ps1.
 
 Every check runs before anything is written: the spec, the name (unique in its folder), the file's stamp (refused
 when the file changed since the page read it), and the path (inside the folder, Markdown). Then the previous

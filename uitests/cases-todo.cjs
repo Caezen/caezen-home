@@ -12,7 +12,7 @@ const install = (page, items, extra = {}) => page.evaluate(([init, more]) => {
   window.pywebview = { api: {
     get_todo: async () => { st.reads++; return answer(); },
     todo_add: async (k, t) => { st.calls.push(["add", k, t]); if (!t.trim()) return answer(false, "Type what needs doing first.");
-      st.items.splice(st.items.filter((i) => !i.done).length, 0, mk({ id: `t${++st.seq}`, title: t.trim(), from: "Caezen Home" })); return answer(); },
+      st.items.splice(st.items.filter((i) => !i.done).length, 0, mk({ id: `t${++st.seq}`, title: t.trim(), from: "Caezen" })); return answer(); },
     todo_set_done: async (k, id, on) => { st.calls.push(["done", k, id, on]); const it = find(id); if (!it || st.gone) return answer(false, "That to-do changed elsewhere, so the list was reloaded."); it.done = on; it.done_on = on ? "2026-12-02" : ""; place(it, on); return answer(); },
     todo_set_parked: async (k, id, on) => { st.calls.push(["park", k, id, on]); const it = find(id); if (!it) return answer(false, "gone"); it.parked = on; return answer(); },
     todo_edit: async (k, id, t) => { st.calls.push(["edit", k, id, t]); const it = find(id); if (!it) return answer(false, "gone"); it.title = t.trim(); return answer(); },

@@ -165,7 +165,7 @@ def test_a_package_already_imported_is_not_installed_in_process_but_on_restart(t
                  dists=lambda: {"win32": ["pywin32"], "pythoncom": ["pywin32"], "mcp": ["mcp"]})
     assert w.run.calls == []  # nothing installed over the locked files
     assert (r["state"], r["packages"], r["install_on_restart"]) == ("restart", ["pywin32"], True)
-    assert r["message"] == "Restart Caezen Home to install pywin32 312" and r["pins"] == ["pywin32==312"]
+    assert r["message"] == "Restart Caezen to install pywin32 312" and r["pins"] == ["pywin32==312"]
 
 
 def test_brand_new_packages_still_install_in_process_when_nothing_is_locked(tmp_path):

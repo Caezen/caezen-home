@@ -1,4 +1,4 @@
-/* Keyboard for Caezen Home: Ctrl+K search, Ctrl+N new chat (the project on screen, or Misc), Ctrl+, opens Settings (Escape goes back), Ctrl+W closes the open
+/* Keyboard for Caezen: Ctrl+K search, Ctrl+N new chat (the project on screen, or Misc), Ctrl+, opens Settings (Escape goes back), Ctrl+W closes the open
    terminal tab, F5 refreshes, arrow keys move between chat rows and Enter opens one. Escape closes menus. */
 (() => {
   const $ = (id) => document.getElementById(id);

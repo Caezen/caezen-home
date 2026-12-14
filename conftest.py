@@ -1,6 +1,6 @@
 """Test setup: point the data folder at a throwaway folder before any app module is imported.
 
-Tests must never read or write the user's real Caezen Home data folder.
+Tests must never read or write the user's real Caezen data folder.
 """
 import atexit
 import ctypes

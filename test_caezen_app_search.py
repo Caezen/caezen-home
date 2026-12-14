@@ -1,4 +1,4 @@
-"""Chat search through the Caezen Home bridge: start, poll, archived chats left out, and a newer search cancelling the older.
+"""Chat search through the Caezen bridge: start, poll, archived chats left out, and a newer search cancelling the older.
 
 Transcripts are written under a temp ~/.claude/projects; the chats and projects are given directly.
 """

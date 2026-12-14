@@ -1,4 +1,4 @@
-"""Per-chat actions for the Caezen Home bridge, mixed into caezen_app.Api: Pin, Archive, Stop and Remove from list.
+"""Per-chat actions for the Caezen bridge, mixed into caezen_app.Api: Pin, Archive, Stop and Remove from list.
 
 Each method returns the ok/message envelope, with fresh data when something changed. They use Api's _guarded,
 _lock, _current, _reload, _data_or_failure, _chat_state_path, _claude_path, _claude_run and _terms. Refusals are
@@ -46,17 +46,17 @@ class ChatActions:
         return self._chat_changed(f"{verb} “{chat.title}”")
 
     def _rename_chat(self, chat_id: str, title: str) -> dict:
-        """Only Caezen Home's name changes. Claude Code has no rename command, so Claude's own list keeps its name."""
+        """Only Caezen's name changes. Claude Code has no rename command, so Claude's own list keeps its name."""
         chat, _ = self._known_chat(chat_id)
         name = clean_title(title)
         if len(name) > TITLE_MAX:
             raise ChatError(f"A name can be at most {TITLE_MAX} characters.")
         self._edit_chat_state(lambda state: set_title(state, chat.id, name))
-        message = f"Renamed to “{name}” in Caezen Home" if name else "Back to the chat's own name"
+        message = f"Renamed to “{name}” in Caezen" if name else "Back to the chat's own name"
         return self._chat_changed(message)
 
     def _shown_title(self, chat) -> str:
-        """The name Caezen Home shows for a chat (its rename, or its own title)."""
+        """The name Caezen shows for a chat (its rename, or its own title)."""
         state, _ = load_state(self._chat_state_path)
         return shown_title(state, chat.id, chat.title)
 

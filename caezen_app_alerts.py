@@ -1,4 +1,4 @@
-"""Alert methods for the Caezen Home bridge, mixed into caezen_app.Api: the Needs you row, the alert settings and
+"""Alert methods for the Caezen bridge, mixed into caezen_app.Api: the Needs you row, the alert settings and
 the focused terminal tab that is not toasted. The poll itself lives in caezen_alerts.Alerts; main() starts it.
 """
 import logging

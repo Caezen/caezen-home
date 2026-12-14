@@ -1,4 +1,4 @@
-"""Local AI methods for the Caezen Home bridge, mixed into caezen_app.Api: what the Settings section shows, saving the
+"""Local AI methods for the Caezen bridge, mixed into caezen_app.Api: what the Settings section shows, saving the
 Local AI choices, the access token, and the actions the setup wizard runs (look for the model server, install Ollama,
 download a model, a test run, register with Claude Code, turn off).
 
@@ -170,7 +170,7 @@ class LocalAiActions:
         return {"ok": True, "message": "Cancelling"}
 
     def _lai_start(self, kind: str, work, outside=False) -> dict:
-        """outside: the step changes something beyond Caezen Home's own settings (installs, downloads, Claude Code's
+        """outside: the step changes something beyond Caezen's own settings (installs, downloads, Claude Code's
         configuration), so a --variant window refuses it, as it does the settings the main window owns."""
         if outside and self._variant:
             return _fail(VARIANT_REASON)
@@ -306,7 +306,7 @@ class LocalAiActions:
             return _fail(VARIANT_REASON)
         config = self._lai_config()
         if config.mode == "other":
-            return _fail("Delete it on that computer: Caezen Home won't remove models from another computer.")
+            return _fail("Delete it on that computer: Caezen won't remove models from another computer.")
         if config.engine != "ollama":
             return _fail("Only Ollama models can be deleted from here.")
         name, why = clean_model(model)

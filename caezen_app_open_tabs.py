@@ -1,4 +1,4 @@
-"""Open-tab methods for the Caezen Home bridge, mixed into caezen_app.Api: the page saves which chat tabs are open,
+"""Open-tab methods for the Caezen bridge, mixed into caezen_app.Api: the page saves which chat tabs are open,
 and at start-up asks which of them it can offer to reopen (see caezen_open_tabs)."""
 import logging
 

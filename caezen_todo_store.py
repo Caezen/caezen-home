@@ -1,4 +1,4 @@
-"""Reads and writes a project's todo.md for Caezen Home. The parse and the changes are in caezen_todo; this module is
+"""Reads and writes a project's todo.md for Caezen. The parse and the changes are in caezen_todo; this module is
 the file side, written the way caezen_skill_switch writes a settings file.
 
 Every change re-reads the file inside one module lock, applies the change to that fresh text by item id (so something a

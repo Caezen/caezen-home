@@ -1,4 +1,4 @@
-"""Turns Claude Code skills and plugins on and off for Caezen Home, using only the controls Claude Code documents.
+"""Turns Claude Code skills and plugins on and off for Caezen, using only the controls Claude Code documents.
 
 A personal or project skill is switched with the "skillOverrides" object in a settings file: the key is the skill's
 name and the value is "on", "name-only", "user-invocable-only" or "off" (a skill with no entry is on). Yours go in

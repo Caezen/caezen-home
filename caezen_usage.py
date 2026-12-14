@@ -1,4 +1,4 @@
-"""Claude usage limits for the Caezen Home banner: the endpoint Claude Code's /usage reads.
+"""Claude usage limits for the Caezen banner: the endpoint Claude Code's /usage reads.
 
 The access token is read from Claude Code's credentials file for each request. It is never kept, logged or
 returned, and every message built from a failure is scrubbed of it. The endpoint is undocumented, so the

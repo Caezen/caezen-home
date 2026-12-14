@@ -1,7 +1,7 @@
-"""Smoke test: starts the REAL Caezen Home window (pywebview over WebView2) and checks the page against the bridge.
+"""Smoke test: starts the REAL Caezen window (pywebview over WebView2) and checks the page against the bridge.
 
 Opt-in: set CAEZEN_SMOKE=1 (CI does); a normal run skips it so no window opens. It runs `caezen_app.py --variant smoke
---smoke-report <file>` as a child process (see caezen_smoke), so it never touches a running Caezen Home:
+--smoke-report <file>` as a child process (see caezen_smoke), so it never touches a running Caezen:
 - the variant gives it its own mutex, AppUserModelID and title, and it skips sync, toasts, the startup shortcut and
   backup pruning;
 - USERPROFILE/HOME, APPDATA and CAEZEN_HOME_DATA point at a temp folder, so every ~/.claude read lands on fixtures;

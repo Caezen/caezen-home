@@ -1,4 +1,4 @@
-/* Caezen Home: the Settings page (settings.js). Rows are a label and help on the left and a switch or radios on the right. */
+/* Caezen: the Settings page (settings.js). Rows are a label and help on the left and a switch or radios on the right. */
 .settings-page { display: flex; flex-direction: column; gap: 12px; min-width: 0; max-width: 960px }
 .shead { display: flex; align-items: center; gap: 12px; flex-wrap: wrap }
 .shead h2 { font-size: 20px; font-weight: 600; margin: 0 }

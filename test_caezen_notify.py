@@ -27,9 +27,9 @@ def test_a_toast_carries_the_app_name_title_body_and_icon(monkeypatch, tmp_path)
     shown = fake_winotify(monkeypatch)
     icon = tmp_path / "caezen.ico"
 
-    assert ToastNotifier(icon=icon).show("Caezen Home · Fix the build needs you", "") is True
+    assert ToastNotifier(icon=icon).show("Caezen · Fix the build needs you", "") is True
 
-    assert shown == [("Caezen Home", "Caezen Home · Fix the build needs you", "", str(icon))]
+    assert shown == [("Caezen", "Caezen · Fix the build needs you", "", str(icon))]
 
 
 def test_a_toast_that_cannot_show_returns_false_and_does_not_raise(monkeypatch):

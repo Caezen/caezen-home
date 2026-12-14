@@ -1,4 +1,4 @@
-"""Prunes old backups from the Caezen Home backups folder, once at start-up (main window only).
+"""Prunes old backups from the Caezen backups folder, once at start-up (main window only).
 
 A backup is deleted only when it is older than MAX_AGE_DAYS *and* is not one of the newest KEEP of its kind. The
 kinds are folder moves (<stamp>-move-*), chat relocations (<stamp>-chat-*), sync imports (<stamp>-sync-import*), and

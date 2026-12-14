@@ -1,4 +1,4 @@
-/* Caezen Home: the "reopen chats from last time" offer (reopen.js). Neutral, like the format banner but without the alert accent. */
+/* Caezen: the "reopen chats from last time" offer (reopen.js). Neutral, like the format banner but without the alert accent. */
 #reopenbanner { flex: none; padding: 8px 12px 0; background: var(--surface) }
 #reopenbanner[hidden] { display: none }
 .ro { display: flex; align-items: flex-start; gap: 10px; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; color: var(--ink-2) }

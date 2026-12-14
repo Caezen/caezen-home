@@ -4,9 +4,9 @@
   then uninstalls and checks the data folder survived.
 
 .NOTES
-  This installs for real (per-user, into %LOCALAPPDATA%\Programs\Caezen Home), starts and kills processes from the
+  This installs for real (per-user, into %LOCALAPPDATA%\Programs\Caezen), starts and kills processes from the
   install folder, and writes a sentinel file into the REAL %USERPROFILE%\.claude\caezen. It is meant for a disposable CI
-  runner. Do not run it on a machine that has Caezen Home installed.
+  runner. Do not run it on a machine that has Caezen installed.
   The smoke run uses the "smoke" variant with throwaway profile and data folders, so it never touches real data.
 #>
 param(
@@ -74,7 +74,7 @@ function Test-AppMutexHeld {
 }
 
 $Installer = (Resolve-Path $Installer).Path
-$install = Join-Path $env:LOCALAPPDATA 'Programs\Caezen Home'
+$install = Join-Path $env:LOCALAPPDATA 'Programs\Caezen'
 $work = Join-Path $env:RUNNER_TEMP 'caezen-install-test'
 if (-not $env:RUNNER_TEMP) { $work = Join-Path $env:TEMP 'caezen-install-test' }
 if (Test-Path $work) { Remove-Item -Recurse -Force $work }
@@ -102,8 +102,11 @@ Assert-That ($info.version -eq $Version) "INSTALLED.json version is $Version (fo
 Assert-That ($info.commit -match '^[0-9a-f]{40}$') 'INSTALLED.json has a commit sha'
 Assert-That (-not (Test-Path (Join-Path $app 'test_caezen_app.py'))) 'tests are not shipped'
 
-$lnk = Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs\Caezen Home.lnk'
+$lnk = Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs\Caezen.lnk'
 Assert-That (Test-Path $lnk) 'Start Menu shortcut exists'
+Assert-That ((Split-Path -Leaf $lnk) -ceq 'Caezen.lnk') 'Start Menu shortcut is named Caezen.lnk'
+$programs = Split-Path -Parent $lnk
+Assert-That (-not (Test-Path (Join-Path $programs 'Caezen Home.lnk'))) 'no Caezen Home.lnk in the Start Menu'
 $target = (New-Object -ComObject WScript.Shell).CreateShortcut($lnk)
 Assert-That ($target.TargetPath -eq (Join-Path $install 'python\pythonw.exe')) 'shortcut starts pythonw.exe from the install'
 Assert-That ($target.Arguments -eq "-E -s `"$app\caezen_app.py`"") "shortcut arguments are -E -s and the app (found $($target.Arguments))"
@@ -204,6 +207,10 @@ Assert-That (Test-Path $py) 'python is back after upgrade'
 
 # Uninstall
 Write-Host '== Uninstall with a process running from python\'
+# The "Start with Windows" shortcut the app makes in the Startup folder; uninstall must remove it.
+$startupLnk = Join-Path ([Environment]::GetFolderPath('Startup')) 'Caezen.lnk'
+Copy-Item -Force $lnk $startupLnk
+Assert-That (Test-Path $startupLnk) 'a Startup shortcut exists before uninstall'
 $sleeper = Start-Process -FilePath $py -ArgumentList '-c', '"import time; time.sleep(600)"' -PassThru
 Start-Sleep -Seconds 2
 Assert-That (-not $sleeper.HasExited) 'a python.exe from the install is running before uninstall'
@@ -212,6 +219,7 @@ Assert-That ($p.ExitCode -eq 0) 'uninstaller exited 0'
 Assert-That (Wait-Until { -not (Test-Path $install) }) 'install folder is gone'
 Assert-That ($sleeper.WaitForExit(30000)) 'the uninstaller stopped the process running from python\'
 Assert-That (-not (Test-Path $lnk)) 'Start Menu shortcut is gone'
+Assert-That (-not (Test-Path $startupLnk)) 'the Startup shortcut Caezen.lnk is gone'
 Assert-That (Test-Path (Join-Path $data 'keep-me.txt')) 'the throwaway data folder survived'
 Assert-That (Test-Path $sentinel) 'the real data folder (~\.claude\caezen) survived'
 Remove-Item -Force $sentinel

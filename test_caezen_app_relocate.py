@@ -1,4 +1,4 @@
-"""Tests for the relocate methods on the Caezen Home bridge (caezen_app_relocate, mixed into caezen_app.Api).
+"""Tests for the relocate methods on the Caezen bridge (caezen_app_relocate, mixed into caezen_app.Api).
 
 The chat, its transcript, its job record, Claude's config and the assign file all live under tmp_path. The chat
 fixtures come from test_caezen_chat_relocate, so the folders and ids match those tests.

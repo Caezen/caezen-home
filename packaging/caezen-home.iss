@@ -1,10 +1,10 @@
-; Inno Setup 6 script for Caezen Home. Build: iscc /DAppVersion=1.0.0 /DSourceDir="<dist>\Caezen Home" /DOutputDir="<dist>" caezen-home.iss
+; Inno Setup 6 script for Caezen. Build: iscc /DAppVersion=1.0.0 /DSourceDir="<dist>\Caezen" /DOutputDir="<dist>" caezen-home.iss
 ; The AppId below identifies this program to Windows for upgrades and uninstall. Never change it.
 #ifndef AppVersion
   #error Pass /DAppVersion=<semver>, for example /DAppVersion=1.0.0
 #endif
 #ifndef SourceDir
-  #define SourceDir "..\dist\Caezen Home"
+  #define SourceDir "..\dist\Caezen"
 #endif
 #ifndef OutputDir
   #define OutputDir "..\dist"
@@ -18,12 +18,12 @@
 
 [Setup]
 AppId={{552689F7-CB3F-4E64-82A5-A609FA024E10}
-AppName=Caezen Home
+AppName=Caezen
 AppVersion={#AppVersion}
 AppPublisher=Caezen Ltd
 AppPublisherURL=https://github.com/Caezen/caezen-home
 VersionInfoVersion={#NumericVersion}.0
-DefaultDirName={localappdata}\Programs\Caezen Home
+DefaultDirName={localappdata}\Programs\Caezen
 DisableDirPage=yes
 DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
@@ -32,12 +32,12 @@ ArchitecturesInstallIn64BitMode=x64compatible
 WizardStyle=modern
 SetupIconFile=..\caezen.ico
 UninstallDisplayIcon={app}\app\caezen.ico
-UninstallDisplayName=Caezen Home
+UninstallDisplayName=Caezen
 LicenseFile=..\LICENSE
 Compression=lzma2/max
 SolidCompression=yes
 OutputDir={#OutputDir}
-OutputBaseFilename=CaezenHome-Setup-{#AppVersion}
+OutputBaseFilename=Caezen-Setup-{#AppVersion}
 CloseApplications=yes
 RestartApplications=no
 
@@ -56,12 +56,12 @@ Type: filesandordirs; Name: "{app}\app"
 Source: "{#SourceDir}\*"; DestDir: "{app}"; Flags: recursesubdirs createallsubdirs ignoreversion
 
 [Icons]
-Name: "{autoprograms}\Caezen Home"; Filename: "{app}\python\pythonw.exe"; Parameters: "{#PyFlags} ""{app}\app\caezen_app.py"""; WorkingDir: "{app}\app"; IconFilename: "{app}\app\caezen.ico"; AppUserModelID: "{#AppUserModelID}"
-Name: "{autodesktop}\Caezen Home"; Filename: "{app}\python\pythonw.exe"; Parameters: "{#PyFlags} ""{app}\app\caezen_app.py"""; WorkingDir: "{app}\app"; IconFilename: "{app}\app\caezen.ico"; AppUserModelID: "{#AppUserModelID}"; Tasks: desktopicon
+Name: "{autoprograms}\Caezen"; Filename: "{app}\python\pythonw.exe"; Parameters: "{#PyFlags} ""{app}\app\caezen_app.py"""; WorkingDir: "{app}\app"; IconFilename: "{app}\app\caezen.ico"; AppUserModelID: "{#AppUserModelID}"
+Name: "{autodesktop}\Caezen"; Filename: "{app}\python\pythonw.exe"; Parameters: "{#PyFlags} ""{app}\app\caezen_app.py"""; WorkingDir: "{app}\app"; IconFilename: "{app}\app\caezen.ico"; AppUserModelID: "{#AppUserModelID}"; Tasks: desktopicon
 
 [Run]
 ; Finish page tick box (not shown in a silent install).
-Filename: "{app}\python\pythonw.exe"; Parameters: "{#PyFlags} ""{app}\app\caezen_app.py"""; WorkingDir: "{app}\app"; Description: "Launch Caezen Home"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\python\pythonw.exe"; Parameters: "{#PyFlags} ""{app}\app\caezen_app.py"""; WorkingDir: "{app}\app"; Description: "Launch Caezen"; Flags: nowait postinstall skipifsilent
 ; The in-app updater runs a silent install with /LAUNCHAFTER to start the new version straight away.
 Filename: "{app}\python\pythonw.exe"; Parameters: "{#PyFlags} ""{app}\app\caezen_app.py"""; WorkingDir: "{app}\app"; Flags: nowait runasoriginaluser; Check: LaunchAfterRequested
 
@@ -72,6 +72,8 @@ Filename: "{app}\python\pythonw.exe"; Parameters: "{#PyFlags} ""{app}\app\caezen
 Type: filesandordirs; Name: "{app}\python"
 Type: filesandordirs; Name: "{app}\app"
 ; The "Start with Windows" shortcut the app makes; it points into {app}.
+Type: files; Name: "{userstartup}\Caezen.lnk"
+; The name it had before the product was renamed (harmless when absent).
 Type: files; Name: "{userstartup}\Caezen Home.lnk"
 
 [Code]
@@ -122,7 +124,7 @@ end;
 
 // Waits up to 30 s for the window to release its single-instance mutex (the in-app updater starts a silent install
 // and quits). Silent: carry on afterwards; the caller then stops anything still running from the install folder.
-// Interactive: say that Caezen Home will be closed and let the user back out. False means the user chose Cancel.
+// Interactive: say that Caezen will be closed and let the user back out. False means the user chose Cancel.
 function WaitForAppToClose(Silent: Boolean): Boolean;
 var
   Waited: Integer;
@@ -137,8 +139,8 @@ begin
   if AppMutexHeld then
   begin
     if Silent then
-      Log('Caezen Home still holds its mutex after 30 s; it will be closed from the install folder.')
-    else if MsgBox('Caezen Home is running. It will be closed now so this can continue.' + #13#10#13#10 +
+      Log('Caezen still holds its mutex after 30 s; it will be closed from the install folder.')
+    else if MsgBox('Caezen is running. It will be closed now so this can continue.' + #13#10#13#10 +
                    'Choose OK to close it, or Cancel to stop.', mbConfirmation, MB_OKCANCEL) = IDCANCEL then
       Result := False;
   end;
@@ -152,10 +154,10 @@ begin
   begin
     Log('The Microsoft Edge WebView2 Runtime was not found.');
     if not WizardSilent then
-      if MsgBox('Caezen Home needs the Microsoft Edge WebView2 Runtime, which was not found on this PC. ' +
+      if MsgBox('Caezen needs the Microsoft Edge WebView2 Runtime, which was not found on this PC. ' +
                 'Windows 11 and up-to-date Windows 10 normally have it.' + #13#10#13#10 +
                 'You can download it from' + #13#10 + WebView2Url + #13#10#13#10 +
-                'Install Caezen Home anyway?', mbConfirmation, MB_YESNO) = IDNO then
+                'Install Caezen anyway?', mbConfirmation, MB_YESNO) = IDNO then
         Result := False;
   end;
 end;
@@ -183,10 +185,10 @@ var
 begin
   Result := '';
   Dir := RemoveBackslash(ExpandConstant('{app}'));
-  // A /DIR must still end in "Caezen Home": upgrade and uninstall delete folders inside it.
-  if CompareText(ExtractFileName(Dir), 'Caezen Home') <> 0 then
+  // A /DIR must still end in "Caezen": upgrade and uninstall delete folders inside it.
+  if CompareText(ExtractFileName(Dir), 'Caezen') <> 0 then
   begin
-    Result := 'The install folder must be named "Caezen Home" (it was ' + Dir + ').';
+    Result := 'The install folder must be named "Caezen" (it was ' + Dir + ').';
     Exit;
   end;
   if Pos('''', Dir) > 0 then

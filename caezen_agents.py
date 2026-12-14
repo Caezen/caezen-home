@@ -1,4 +1,4 @@
-"""Read-only view of Claude Code's agents for Caezen Home.
+"""Read-only view of Claude Code's agents for Caezen.
 
 An agent is a Markdown file whose frontmatter has name, description, model, effort and tools. Agents live in
 ~/.claude/agents (global), in <project>/.claude/agents (per project) and in the agents folder of each enabled

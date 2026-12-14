@@ -1,4 +1,4 @@
-"""Parked work for Caezen Home: reads the park-*.md notes that /park writes into each Claude Code project's memory
+"""Parked work for Caezen: reads the park-*.md notes that /park writes into each Claude Code project's memory
 folder (~/.claude/projects/<project folder>/memory/) and lists them all in one place. Read-only: nothing is written.
 
 The notes are written by hand or by Claude, so every part is read leniently. A missing section is just left empty, "-"
@@ -232,7 +232,7 @@ def _item(folder: str, entry: Path, names) -> dict:
 
 def collect(home, names=None) -> dict:
     """Every parked note under home's ~/.claude/projects, newest first within each project, plus who is waited on.
-    names maps an encoded project folder name (any case) to the Caezen Home project's name, or to the list of names from
+    names maps an encoded project folder name (any case) to the Caezen project's name, or to the list of names from
     its top-level project down to it (shown as a breadcrumb). Groups sort by that path, so sub-projects sit together."""
     items = []
     for folder, entry in _note_files(home):

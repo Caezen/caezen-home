@@ -1,4 +1,4 @@
-"""Tests for the usage methods on the Caezen Home bridge (caezen_app_usage, mixed into caezen_app.Api).
+"""Tests for the usage methods on the Caezen bridge (caezen_app_usage, mixed into caezen_app.Api).
 
 The usage monitor, the token reader and the transcript folder are all injected; no credentials are read and
 no request is sent.

@@ -1,4 +1,4 @@
-"""Live-sync methods for the Caezen Home bridge, mixed into caezen_app.Api: a daemon timer that asks the sync to look at
+"""Live-sync methods for the Caezen bridge, mixed into caezen_app.Api: a daemon timer that asks the sync to look at
 the claude-memory copy about every 60 s, the page's view of a conflict or an "Updated" notice, and the data reload
 after an import. The rules live in caezen_sync_live; a variant has no sync, so none of this runs there.
 """

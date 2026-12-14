@@ -1,4 +1,4 @@
-"""Tests for the agent write methods on the Caezen Home bridge (caezen_app_agent_write, mixed into caezen_app.Api).
+"""Tests for the agent write methods on the Caezen bridge (caezen_app_agent_write, mixed into caezen_app.Api).
 
 Everything happens in a throwaway home folder. Refusals come back as ok: false with a reason and never raise.
 """

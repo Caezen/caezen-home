@@ -1,4 +1,4 @@
-"""Writes one agent file's frontmatter for Caezen Home: name, description, tools, model and effort.
+"""Writes one agent file's frontmatter for Caezen: name, description, tools, model and effort.
 
 Only those five keys are rewritten. Every other key (color, memory, hooks, anything unknown), its place in the
 block and the body are kept as they were. A new file gets the five keys in that order. Callers pass text with

@@ -1,4 +1,4 @@
-"""Tests for the skills methods on the Caezen Home bridge (caezen_app_skills, mixed into caezen_app.Api).
+"""Tests for the skills methods on the Caezen bridge (caezen_app_skills, mixed into caezen_app.Api).
 
 The home folder and the project list are temp data; os.startfile is replaced, so nothing opens.
 """

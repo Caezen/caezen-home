@@ -1,4 +1,4 @@
-/* Caezen Home alerts on the page: the Needs you row on Home, in-app toasts for new items, the red dots on projects,
+/* Caezen alerts on the page: the Needs you row on Home, in-app toasts for new items, the red dots on projects,
    the gear button that opens Settings, and the usage pill's pulse. Reads CZ.getData() for the data it shows.
    The toasts from the desktop come from the app itself (caezen_alerts); these are the in-window ones. */
 const CZAlerts = (() => {

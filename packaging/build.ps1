@@ -1,9 +1,9 @@
 <#
 .SYNOPSIS
-  Assembles the Caezen Home install folder: a relocatable Python 3.13 with the app's packages, plus the app code.
+  Assembles the Caezen install folder: a relocatable Python 3.13 with the app's packages, plus the app code.
 
 .DESCRIPTION
-  Output is <OutDir>\Caezen Home\{python, app}. The Inno Setup script (caezen-home.iss) packs that folder.
+  Output is <OutDir>\Caezen\{python, app}. The Inno Setup script (caezen-home.iss) packs that folder.
   Needs: PowerShell 7, git, and uv on the PATH. Nothing is installed on this machine; Python is unpacked into a
   scratch folder and copied.
 
@@ -26,7 +26,7 @@ function Invoke-Native([string]$What, [scriptblock]$Command) {
 $repo = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 New-Item -ItemType Directory -Force -Path $OutDir | Out-Null
 $OutDir = (Resolve-Path $OutDir).Path
-$bundle = Join-Path $OutDir 'Caezen Home'
+$bundle = Join-Path $OutDir 'Caezen'
 $scratch = Join-Path $OutDir '_scratch'
 foreach ($p in $bundle, $scratch) { if (Test-Path $p) { Remove-Item -Recurse -Force $p } }
 New-Item -ItemType Directory -Force -Path $bundle, $scratch | Out-Null

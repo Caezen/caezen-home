@@ -115,7 +115,7 @@ def test_update_now_downloads_verifies_runs_the_installer_and_closes(tmp_path, m
     assert host.closed.wait(5)
     cmd, kw = host.started[0]
     assert cmd[1:] == ["/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/CLOSEAPPLICATIONS", "/LAUNCHAFTER"]
-    assert cmd[0].endswith("CaezenHome-Setup-1.1.0.exe") and "caezen-update-" in cmd[0] and kw["creationflags"] == 0x208
+    assert cmd[0].endswith("Caezen-Setup-1.1.0.exe") and "caezen-update-" in cmd[0] and kw["creationflags"] == 0x208
     assert host.release_status()["state"] == "starting"
 
 

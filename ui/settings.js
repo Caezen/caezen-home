@@ -113,7 +113,7 @@
     };
     const open = (act, text) => `<button class="btn sm" type="button" data-sset-open="${act}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-external"/></svg>${text}</button>`;
     const mark = `<img class="sabout-mark" src="caezen-mark.png" alt="" width="40" height="40">`;  // the app icon, from make_icon.py
-    return row("version", "Caezen Home", a.version ? `Version ${a.version}${a.channel ? ` (${a.channel} channel)` : ""}` : "Version unknown", "", mark) +
+    return row("version", "Caezen", a.version ? `Version ${a.version}${a.channel ? ` (${a.channel} channel)` : ""}` : "Version unknown", "", mark) +
       (a.variant ? row("variant", "Window", `Variant: ${a.variant}`) : "") +
       row("data", "Data folder", a.data_dir || "", open("folder", "Open folder")) +
       row("log", "Log file", a.log_file || "", open("log", "Open log"));

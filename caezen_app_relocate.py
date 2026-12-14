@@ -1,4 +1,4 @@
-"""Relocate methods for the Caezen Home bridge, mixed into caezen_app.Api: move a chat's Claude history into its project's
+"""Relocate methods for the Caezen bridge, mixed into caezen_app.Api: move a chat's Claude history into its project's
 folder (caezen_chat_relocate does the moving). Each method returns the ok/message envelope; a refusal is a ChatError,
 which Api._run turns into ok: false. The bulk call runs the moves one by one and reports each chat.
 """

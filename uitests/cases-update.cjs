@@ -15,7 +15,7 @@ const cases = [
     ok(await page.isChecked('input[data-setting="auto_update"]'), "on by default");
     same((await page.textContent('[data-setting-row="auto_update"] label')).trim(), "Update automatically from GitHub", "label");
     same((await page.textContent('[data-setting-row="auto_update"] #set-auto_update-h')).trim(),
-      "Checks every 15 minutes and pulls new versions of Caezen Home when it's safe. You still choose when to restart.", "help");
+      "Checks every 15 minutes and pulls new versions of Caezen when it's safe. You still choose when to restart.", "help");
     await page.uncheck('input[data-setting="auto_update"]');
     await page.waitForFunction(() => document.getElementById("set-status").textContent === "Saved");
     same(await page.evaluate(() => window.CAEZEN_SNAPSHOT.auto_update), false, "saved");
@@ -41,7 +41,7 @@ const cases = [
     await seed(page, { update: BLOCKED });
     await page.reload();
     await page.waitForFunction(() => !document.getElementById("updbanner").hidden);
-    same((await banner(page)).text, `An update for Caezen Home is waiting, but it can't be applied automatically: ${REASON}. Dismiss`, "text");
+    same((await banner(page)).text, `An update for Caezen is waiting, but it can't be applied automatically: ${REASON}. Dismiss`, "text");
     same(await page.$$eval('#updbanner [data-upd="restart"]', (e) => e.length), 0, "no Restart: nothing was pulled");
     await page.click('#updbanner [data-upd="dismiss"]');
     ok((await banner(page)).hidden, "hidden after Dismiss");
@@ -53,7 +53,7 @@ const cases = [
     await seed(page, { update: { updated: false, from: "a", to: "a", blocked: true, reason: "this copy has the old history; re-point it by running this in the app folder", command: cmd } });
     await page.reload();
     await page.waitForFunction(() => !document.getElementById("updbanner").hidden);
-    same((await page.textContent("#updbanner [data-upd-blocked]")).trim(), "An update for Caezen Home is waiting, but it can't be applied automatically: this copy has the old history; re-point it by running this in the app folder:", "ends with a colon, not a stop");
+    same((await page.textContent("#updbanner [data-upd-blocked]")).trim(), "An update for Caezen is waiting, but it can't be applied automatically: this copy has the old history; re-point it by running this in the app folder:", "ends with a colon, not a stop");
     same((await page.textContent("#updbanner code[data-upd-cmd]")).trim(), cmd, "command in code");
     await page.evaluate(() => { window.__copied = null; Object.defineProperty(navigator, "clipboard", { value: { writeText: (t) => { window.__copied = t; return Promise.resolve(); } }, configurable: true }); });
     await page.click('#updbanner [data-upd="copy"]');
@@ -68,7 +68,7 @@ const cases = [
     ok(/local changes to the app's files\./.test((await banner(page)).text), "a different reason is shown");
     await page.evaluate(() => { window.CAEZEN_SNAPSHOT.update = { updated: true, blocked: true, reason: "x", from: "a", to: "b" }; return CZUpdate.refresh(); });
     const b = await banner(page);
-    ok(b.text.startsWith("Caezen Home was updated") && !b.text.includes("can't be applied"), "the restart banner takes over");
+    ok(b.text.startsWith("Caezen was updated") && !b.text.includes("can't be applied"), "the restart banner takes over");
     await page.evaluate(() => { window.CAEZEN_SNAPSHOT.update = { updated: false, blocked: false, reason: "", from: "a", to: "a" }; return CZUpdate.refresh(); });
     ok((await banner(page)).hidden, "nothing waiting: no banner");
   } },
@@ -88,10 +88,10 @@ const cases = [
     ok((await banner(page)).hidden, "hidden after Dismiss");
   } },
   { name: "update: a package changed under the running app reuses the restart banner; a quiet install shows nothing", async run({ page }) {
-    await seed(page, { update: { updated: false, from: "a", to: "a", blocked: false, reason: "", command: "", deps: { state: "restart", packages: ["sample-pkg"], message: "Restart Caezen Home to install sample-pkg 1.0", command: "", install_on_restart: true } } });
+    await seed(page, { update: { updated: false, from: "a", to: "a", blocked: false, reason: "", command: "", deps: { state: "restart", packages: ["sample-pkg"], message: "Restart Caezen to install sample-pkg 1.0", command: "", install_on_restart: true } } });
     await page.reload();
     await page.waitForFunction(() => !document.getElementById("updbanner").hidden);
-    same((await banner(page)).text, "Restart Caezen Home to install sample-pkg 1.0. Restart Later", "text with Restart and Later");
+    same((await banner(page)).text, "Restart Caezen to install sample-pkg 1.0. Restart Later", "text with Restart and Later");
     await page.click('#updbanner [data-upd="later"]');
     ok((await banner(page)).hidden, "hidden after Later");
     await page.evaluate(() => { window.CAEZEN_SNAPSHOT.update.deps = { state: "installed", packages: ["sample-pkg"], message: "Installed sample-pkg", command: "" }; return CZUpdate.refresh(); });
@@ -112,7 +112,7 @@ const cases = [
     await seed(page, { update: rel({}) });
     await page.reload();
     await page.waitForFunction(() => !document.getElementById("updbanner").hidden);
-    same((await banner(page)).text, "Caezen Home 1.1.0 is available Update now What's new Later", "available");
+    same((await banner(page)).text, "Caezen 1.1.0 is available Update now What's new Later", "available");
     await page.evaluate(() => { window.__opened = null; CZ.api.openUrl = async (u) => { window.__opened = u; return { ok: true }; }; });
     await page.click('#updbanner [data-upd="whatsnew"]');
     same(await page.evaluate(() => window.__opened), "https://github.com/Caezen/caezen-home/releases/tag/v1.1.0", "release page");
@@ -121,7 +121,7 @@ const cases = [
     await page.evaluate((u) => { window.CAEZEN_SNAPSHOT.update = u; return CZUpdate.refresh(); }, rel({}));
     ok((await banner(page)).hidden, "stays hidden for the same version");
     await page.evaluate((u) => { window.CAEZEN_SNAPSHOT.update = u; return CZUpdate.refresh(); }, rel({ version: "1.2.0" }));
-    same((await banner(page)).text.slice(0, 31), "Caezen Home 1.2.0 is available ", "a newer version shows again");
+    same((await banner(page)).text.slice(0, 26), "Caezen 1.2.0 is available ", "a newer version shows again");
   } },
   { name: "update: downloading shows the percentage with no buttons, and an error shows Try again and Download manually", async run({ page }) {
     const rel = (o) => ({ updated: false, from: "installed", to: "installed", blocked: false, reason: "", command: "", deps: null, installing: false,
@@ -129,21 +129,21 @@ const cases = [
     await seed(page, { update: rel({ state: "downloading", percent: 42 }) });
     await page.reload();
     await page.waitForFunction(() => !document.getElementById("updbanner").hidden);
-    same((await banner(page)).text, "Downloading Caezen Home 1.1.0… 42%", "progress");
+    same((await banner(page)).text, "Downloading Caezen 1.1.0… 42%", "progress");
     same(await page.$$eval("#updbanner button", (e) => e.length), 0, "no buttons while downloading");
     await page.evaluate((u) => { window.CAEZEN_SNAPSHOT.update = u; return CZUpdate.refresh(); }, rel({ state: "downloading", percent: 77 }));
-    same((await banner(page)).text, "Downloading Caezen Home 1.1.0… 77%", "progress moves");
+    same((await banner(page)).text, "Downloading Caezen 1.1.0… 77%", "progress moves");
     await page.evaluate((u) => { window.CAEZEN_SNAPSHOT.update = u; return CZUpdate.refresh(); }, rel({ state: "error", message: "The download was interrupted." }));
-    same((await banner(page)).text, "Couldn't update to Caezen Home 1.1.0. The download was interrupted. Try again Download manually Later", "error");
+    same((await banner(page)).text, "Couldn't update to Caezen 1.1.0. The download was interrupted. Try again Download manually Later", "error");
     await page.evaluate((u) => { window.CAEZEN_SNAPSHOT.update = u; return CZUpdate.refresh(); }, rel({ state: "starting", percent: 100 }));
-    same((await banner(page)).text, "Installing Caezen Home 1.1.0… it will reopen by itself.", "starting");
+    same((await banner(page)).text, "Installing Caezen 1.1.0… it will reopen by itself.", "starting");
   } },
   { name: "update: an installed copy's Settings says Check for new versions and shows the version and channel", async run({ page }) {
     await page.addInitScript(() => {
       const p = window.CAEZEN_SNAPSHOT.settings_page;
       p.about.version = "1.0.0"; p.about.mode = "installed"; p.about.channel = "stable";
       const row = p.sections.flatMap((s) => s.entries).find((e) => e.key === "auto_update");
-      row.label = "Check for new versions"; row.help = "Looks for a new version of Caezen Home every 6 hours and shows a banner. Nothing is installed until you click Update now.";
+      row.label = "Check for new versions"; row.help = "Looks for a new version of Caezen every 6 hours and shows a banner. Nothing is installed until you click Update now.";
     });
     await page.reload();
     await page.click("#gear");

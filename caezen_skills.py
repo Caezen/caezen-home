@@ -1,4 +1,4 @@
-"""Read-only view of Claude Code's skills for Caezen Home.
+"""Read-only view of Claude Code's skills for Caezen.
 
 A skill is a folder holding a SKILL.md whose frontmatter has name, description and optional invocation flags.
 Skills come from five places: ~/.claude/skills (yours, apart from the synced subtree), ~/.claude/skills/synced

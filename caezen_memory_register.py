@@ -1,7 +1,7 @@
 """Registers a new project in the claude-memory repo and links its Claude memory folder to it.
 
 claude-memory/projects.json maps a folder name to a project path ({apps}/Name, ~/Name or an absolute path), and each
-project's ~/.claude/projects/<key>/memory is a junction to claude-memory/<name>. Caezen Home keeps those paths right when
+project's ~/.claude/projects/<key>/memory is a junction to claude-memory/<name>. Caezen keeps those paths right when
 it moves a project (caezen_move_config); this does the same for a project that is new. The linking follows link.ps1:
 nothing is deleted before it has been copied into the repo folder. Every problem is a warning, never an error.
 """

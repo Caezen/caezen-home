@@ -1,4 +1,4 @@
-"""The Windows taskbar overlay badge for Caezen Home: a small dot over the app's taskbar button while any chat needs
+"""The Windows taskbar overlay badge for Caezen: a small dot over the app's taskbar button while any chat needs
 the user. `set_badge(count)` is the whole interface; it never raises, so a taskbar problem can't break an alert tick.
 
 ITaskbarList3::SetOverlayIcon is called through raw ctypes COM (no comtypes needed). Badge holds the last state and
@@ -17,6 +17,7 @@ from pathlib import Path
 
 from caezen_data import APP_DIR
 from caezen_win import WINDOW_TITLE
+from caezen_window import find_own_window
 
 log = logging.getLogger("caezen_app")
 BADGE_PATH = APP_DIR / "caezen-badge.ico"
@@ -35,11 +36,8 @@ def describe(count: int) -> str:
 
 
 def find_window(title: str = WINDOW_TITLE):
-    """The Caezen Home window handle, or None when it is not there (yet)."""
-    user32 = ctypes.WinDLL("user32", use_last_error=True)
-    user32.FindWindowW.argtypes = [ctypes.c_wchar_p, ctypes.c_wchar_p]
-    user32.FindWindowW.restype = ctypes.c_void_p
-    return user32.FindWindowW(None, title) or None
+    """This process's Caezen window handle, or None when it is not there (yet)."""
+    return find_own_window(title)
 
 
 class _Guid(ctypes.Structure):

@@ -26,7 +26,7 @@ MAX_BODY = 8 * 1024 * 1024
 MAX_CONNECTIONS = 8  # at once; more are closed at once, before any work is started
 READ_DEADLINE = 30  # seconds, in all, for a caller to send its request line, headers and body
 CONTENT_LENGTH_DIGITS = 10
-BIND_ATTEMPTS = 6  # another copy of Caezen Home may be closing: try again for about 10 seconds
+BIND_ATTEMPTS = 6  # another copy of Caezen may be closing: try again for about 10 seconds
 BIND_DELAY = 2.0
 UPSTREAM_TIMEOUT = 600  # seconds: one generation on a slow computer
 CLIENT_TIMEOUT = 15  # seconds of silence from a caller before one read gives up (the deadline above is the real limit)
@@ -273,7 +273,7 @@ class Sharer:
             return {"running": self._server is not None, "error": self._error, "port": self.port}
 
     def start(self, config) -> dict:
-        """Starts the gatekeeper. A port that is in use is tried again for about 10 seconds (another copy of Caezen Home
+        """Starts the gatekeeper. A port that is in use is tried again for about 10 seconds (another copy of Caezen
         may be closing), so call this from a background thread; stop() ends the waiting."""
         upstream = config.base_url
         with self._lock:
@@ -309,7 +309,7 @@ class Sharer:
         else:
             with self._lock:
                 if gen == self._gen:
-                    self._error = f"Port {self._want_port} is already in use — is another copy of Caezen Home running?"
+                    self._error = f"Port {self._want_port} is already in use — is another copy of Caezen running?"
         return self.status()
 
     def stop(self) -> dict:

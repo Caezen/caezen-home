@@ -288,7 +288,7 @@ def test_a_chat_that_needs_input_is_toasted_once_with_its_title(tmp_path):
     alerts.tick()
     alerts.tick()
 
-    assert toasts.toasts == [("Caezen Home · Fix the build needs you", "")]
+    assert toasts.toasts == [("Caezen · Fix the build needs you", "")]
     assert [r["sid"] for r in alerts.needs()] == ["a"]
 
 
@@ -299,7 +299,7 @@ def test_a_finished_chat_is_toasted_as_finished(tmp_path):
     alerts.tick()
     alerts.tick()
 
-    assert toasts.toasts == [("Caezen Home · Deploy finished", "")]
+    assert toasts.toasts == [("Caezen · Deploy finished", "")]
 
 
 def test_a_switched_off_kind_is_not_toasted_but_still_shows_on_the_board(tmp_path):
@@ -332,7 +332,7 @@ def test_a_failed_claude_listing_changes_nothing_and_usage_is_still_checked(tmp_
 
     alerts.tick()
 
-    assert toasts.toasts == [("Caezen Home · Usage 80%", "Session (5h) is at 82%")]
+    assert toasts.toasts == [("Caezen · Usage 80%", "Session (5h) is at 82%")]
     assert alerts.needs() == []
 
 
