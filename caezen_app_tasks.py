@@ -28,7 +28,7 @@ class TaskActions:
             return _refused("Couldn't find that project. Try Refresh.")
         if not project.path:
             return _refused(GROUP_MESSAGE)
-        made = require_project_folder(project.path, self._home)  # a missing folder (shared from another computer) is made
+        made = require_project_folder(project.path, self._home, self._apps_root)  # a missing folder (shared from another computer) is made
         claude = self._claude_path or shutil.which("claude")
         if not claude:
             return _refused("claude was not found on PATH.")

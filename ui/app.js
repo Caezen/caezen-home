@@ -113,9 +113,13 @@ const CZ = (() => {
     catch (e) { toast("Something went wrong: " + (e && e.message ? e.message : e)); }
   }
 
-  const FOLDER_TIP = "Not on this computer yet — the folder is made when you start a chat";
+  const FOLDER_TIPS = { auto: "Not on this computer yet — the folder is made when you start a chat", no: "Folder not found on this computer" };
   // The folder is not on this computer yet (the project came from another one): the app makes it at the first chat.
-  const folderMark = (p, words) => (p.folder_missing ? `<span class="folderoff" role="img" aria-label="${FOLDER_TIP}" title="${FOLDER_TIP}">${ic("folder")}${words ? "Not on this computer yet" : ""}</span>` : "");
+  const folderMark = (p, words) => {
+    if (!p.folder_missing) return "";
+    const tip = p.folder_auto ? FOLDER_TIPS.auto : FOLDER_TIPS.no;
+    return `<span class="folderoff" role="img" aria-label="${tip}" title="${tip}">${ic("folder")}${words ? (p.folder_auto ? "Not on this computer yet" : "Folder not found") : ""}</span>`;
+  };
   // Rows for a list of projects and their visible sub-projects, depth first. A folded project keeps its caret but hides its rows.
   // Kept off the other computers: its own tick box in Edit, or the project above it. Icon alone in the rail; with words on the project page.
   const localMark = (p, words) => (p.local_only ? `<span class="localonly" role="img" aria-label="This computer only" title="This computer only">${ic("pc")}${words ? "This computer only" : ""}</span>` : "");

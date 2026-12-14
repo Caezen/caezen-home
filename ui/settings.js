@@ -166,6 +166,7 @@
         CZ.render();
         focusHeading(true);
         jump();
+        state.jump = "";  // the data did not have that section (or failed to load): forget it
       });
   }
 
@@ -199,7 +200,7 @@
     markCurrent(state.jump);
     state.jump = "";
   }
-  function goTo(name) { state.jump = slug(name); open(); jump(); }
+  function goTo(name) { state.jump = slug(name); open(); jump(); if (!state.loading) state.jump = ""; }
 
   function back() {
     if (CZ.getView() !== "settings") return;

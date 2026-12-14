@@ -94,7 +94,7 @@ def test_get_data_has_the_ui_shape_with_assignment_and_session_keyed_live(h):
     assert chat_by_id(data, "c2")["project"] == "alphaapp"
     assert chat_by_id(data, "c3")["project"] == "misc"
     assert set(chat_by_id(data, "c1")) == {"id", "title", "mtime", "msgs", "cwd", "project", "pinned", "archived", "job"}
-    assert set(data["projects"][0]) == {"key", "name", "path", "color", "sub", "misc", "keywords", "archived", "local_only", "local_only_own", "folder_missing",
+    assert set(data["projects"][0]) == {"key", "name", "path", "color", "sub", "misc", "keywords", "archived", "local_only", "local_only_own", "folder_missing", "folder_auto",
                                         "memory_count", "has_claude_md", "agent_count", "skill_count", "git", "health", "parent", "children", "depth",
                                         "is_group", "hidden", "total_chats", "total_memory", "child_home", "gather_count"}
     assert data["projects"][0]["keywords"] == ["alphaapp"]
@@ -281,8 +281,13 @@ def test_projects_json_flags_a_folder_that_is_not_on_this_computer(h):
     flags = {p["key"]: p["folder_missing"] for p in h.api.get_data()["projects"]}
 
     assert flags == {"alphaapp": True, "work1": False, "misc": False}
+    autos = {p["key"]: p["folder_auto"] for p in h.api.get_data()["projects"]}
+    assert autos == {"alphaapp": True, "work1": False, "misc": False}  # under the home folder: the first chat makes it
     (h.tmp / "Nope").mkdir()
     assert not {p["key"]: p["folder_missing"] for p in h.api.get_data()["projects"]}["alphaapp"]
+    h.projects[0] = Project("alphaapp", "AlphaApp", "Z:\\Elsewhere\\X", "#8b7fe0", ("alphaapp",))
+    gone = next(p for p in h.api.get_data()["projects"] if p["key"] == "alphaapp")
+    assert gone["folder_missing"] is True and gone["folder_auto"] is False
 
 
 def test_new_chat_unknown_project_is_refused(h):

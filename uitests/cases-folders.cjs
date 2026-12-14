@@ -13,7 +13,7 @@ const visible = (page) => page.waitForFunction(() => !document.getElementById("f
 
 const cases = [
   { name: "folders: a project whose folder is missing here gets a quiet tag with a tooltip, in the rail and on its page", async run({ page }) {
-    await seed(page, `s.projects.find((p) => p.key === "mid-site").folder_missing = true;`);
+    await seed(page, `s.projects.find((p) => p.key === "mid-site").folder_missing = true; s.projects.find((p) => p.key === "mid-site").folder_auto = true;`);
     await page.reload();
     await page.waitForSelector('#rail [data-view="mid-site"]');
     const tag = await page.$$eval('#rail [data-view="mid-site"] .folderoff', (e) => e.map((x) => ({ title: x.title, label: x.getAttribute("aria-label"), role: x.getAttribute("role") })));
@@ -22,8 +22,16 @@ const cases = [
     await page.click('#rail [data-view="mid-site"]');
     same((await page.textContent("#main .folderoff")).trim(), "Not on this computer yet", "words on the project page");
   } },
-  { name: "folders: the tag uses theme colours, so it reads in light and dark", async run({ page }) {
+  { name: "folders: a missing folder that will not be made automatically says it was not found", async run({ page }) {
     await seed(page, `s.projects.find((p) => p.key === "mid-site").folder_missing = true;`);
+    await page.reload();
+    await page.waitForSelector('#rail [data-view="mid-site"] .folderoff');
+    same(await page.$eval('#rail [data-view="mid-site"] .folderoff', (e) => e.title), "Folder not found on this computer", "plain tooltip");
+    await page.click('#rail [data-view="mid-site"]');
+    same((await page.textContent("#main .folderoff")).trim(), "Folder not found", "words");
+  } },
+  { name: "folders: the tag uses theme colours, so it reads in light and dark", async run({ page }) {
+    await seed(page, `s.projects.find((p) => p.key === "mid-site").folder_missing = true; s.projects.find((p) => p.key === "mid-site").folder_auto = true;`);
     await page.reload();
     await page.waitForSelector("#rail .folderoff");
     for (const theme of ["light", "dark"]) {
