@@ -21,7 +21,7 @@ own computer and keeps its settings in your user folder, outside this repository
 
 Clone the repository:
 
-    git clone https://github.com/benmashley21/caezen-home.git
+    git clone https://github.com/Caezen/caezen-home.git
 
 Then, from its folder, create an environment outside the repository and install the requirements. In PowerShell:
 
