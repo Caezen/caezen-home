@@ -1,0 +1,64 @@
+# Keeps requirements.txt and the hashed packaging/requirements.lock in step.
+#  - Monthly, or run by hand: raises every pin in requirements.txt to the newest release, regenerates the lock
+#    (including newer transitive packages) and opens a pull request.
+#  - Run by hand with `branch` set (for example a Dependabot security PR that changed requirements.txt): only
+#    regenerates the lock on that branch and pushes it there.
+# Commits and PRs made with the built-in GITHUB_TOKEN do not start other workflows, so the PR shows no checks until
+# you close and reopen it (or push an empty commit). The repository setting "Allow GitHub Actions to create and
+# approve pull requests" must be on for the PR step.
+name: refresh-requirements
+
+on:
+  schedule:
+    - cron: "0 6 3 * *"
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: "Only regenerate the lock on this existing branch (leave empty to bump everything and open a PR)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  refresh:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    env:
+      BRANCH: ${{ inputs.branch }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.branch || github.ref }}
+
+      - name: Install uv (hashed)
+        run: python -m pip install --disable-pip-version-check --require-hashes -r packaging/uv-requirements.lock
+
+      - name: Bump the pins in requirements.txt
+        if: env.BRANCH == ''
+        run: python packaging/bump_requirements.py
+
+      - name: Regenerate the lock
+        run: uv pip compile requirements.txt --generate-hashes --upgrade --python-version 3.13 --python-platform x86_64-pc-windows-msvc -o packaging/requirements.lock -q
+
+      - name: Commit and open the pull request
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet; then echo "Nothing to change."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [ -n "$BRANCH" ]; then
+            git commit -am "Regenerate packaging/requirements.lock"
+            git push origin "HEAD:$BRANCH"
+          else
+            new="chore/refresh-requirements-$(date -u +%Y%m%d)"
+            git checkout -b "$new"
+            git commit -am "Refresh requirements.txt and packaging/requirements.lock"
+            git push origin "$new"
+            gh pr create --base main --head "$new" --title "Refresh Python requirements and lock" \
+              --body "Raised the pins in requirements.txt to the newest releases and regenerated the hashed packaging/requirements.lock. Opened by the refresh-requirements workflow, so CI has not run: close and reopen this PR to start it."
+          fi

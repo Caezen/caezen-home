@@ -17,3 +17,4 @@ node_modules/
 .idea/
 *.local.json
 usage-feed.json
+/dist/
