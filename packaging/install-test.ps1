@@ -32,7 +32,9 @@ function Wait-Until([scriptblock]$Condition, [int]$Seconds = 90) {
 }
 
 function Invoke-Installer([string[]]$Arguments) {
-    $p = Start-Process -FilePath $Installer -ArgumentList $Arguments -Wait -PassThru
+    # Not Start-Process -Wait: that also waits for the app the installer launches (/LAUNCHAFTER).
+    $p = Start-Process -FilePath $Installer -ArgumentList $Arguments -PassThru
+    if (-not $p.WaitForExit(300000)) { $p.Kill(); throw 'the installer did not finish in 5 minutes' }
     if ($p.ExitCode -ne 0) { throw "installer exited with $($p.ExitCode)" }
 }
 
