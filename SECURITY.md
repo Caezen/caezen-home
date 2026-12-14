@@ -9,7 +9,7 @@ vulnerability reporting. Say what you found, how to reproduce it and which versi
 
 ## What is in scope
 
-Caezen Home runs on your own computer. These parts matter most:
+Caezen runs on your own computer. These parts matter most:
 
 - It reads Claude Code's sign-in file (`~/.claude/.credentials.json`) to show usage figures.
 - It runs a local terminal over a WebSocket on `127.0.0.1`, protected by a token made for each launch.
