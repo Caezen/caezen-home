@@ -80,6 +80,12 @@ $projects = @(
     @{ key = 'misc'; name = 'Misc'; path = ''; color = '#888888'; keywords = @(); misc = $true })
 ConvertTo-Json -InputObject $projects | Set-Content -Encoding utf8NoBOM (Join-Path $data 'projects.json')
 '{}' | Set-Content -Encoding utf8NoBOM "$home2\.claude\settings.json"
+"---`nname: smoke-agent`ndescription: A throwaway agent`nmodel: sonnet`n---`nDo nothing.`n" |
+    Set-Content -Encoding utf8NoBOM "$home2\.claude\agents\smoke-agent.md"
+# One chat transcript (compact JSON: the chat scanner looks for "type":"user" literally).
+$chat = [ordered]@{ type = 'user'; message = @{ role = 'user'; content = 'hello' }; cwd = $proj
+                    timestamp = '2026-01-01T00:00:00Z'; sessionId = '0000' }
+ConvertTo-Json -InputObject $chat -Depth 5 -Compress | Set-Content -Encoding utf8NoBOM "$home2\.claude\projects\smoke-proj\0000.jsonl"
 $trust = @{ projects = @{ $proj = @{ hasTrustDialogAccepted = $true } } }
 $trust | ConvertTo-Json -Depth 5 | Set-Content -Encoding utf8NoBOM "$home2\.claude.json"
 
