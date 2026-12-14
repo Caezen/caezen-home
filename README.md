@@ -8,6 +8,7 @@ It is a small window (pywebview on WebView2) written in Python with a plain Java
 own computer and keeps its settings in your user folder, outside this repository.
 
 It runs on Windows 10 and 11 (64-bit) only. There is no macOS or Linux version yet.
+
 ## Install
 
 1. Download `CaezenHome-Setup-<version>.exe` from the
@@ -24,26 +25,27 @@ PC". Choose **More info**, then **Run anyway**. Once a release is signed, the wa
 **Check your download (optional).** Each release has a `.sha256` file next to the installer. In PowerShell, from the
 folder you downloaded to:
 
-    Get-FileHash .\CaezenHome-Setup-<version>.exe -Algorithm SHA256
-    Get-Content .\CaezenHome-Setup-<version>.exe.sha256
+    (Get-FileHash .\CaezenHome-Setup-<version>.exe -Algorithm SHA256).Hash -eq (Get-Content .\CaezenHome-Setup-<version>.exe.sha256).Split(' ')[0]
 
-The two hashes should be the same.
+It should print `True`.
 
 ### What you need
 
 - Windows 10 or 11, 64-bit.
 - [Claude Code](https://docs.claude.com/en/docs/claude-code/setup) installed and signed in.
 - The Microsoft Edge WebView2 runtime. It comes with Windows 10 and 11 in almost every case. The installer checks
-  for it and tells you where to get it if it is missing.
+  for it. If it is missing, an interactive install asks whether to carry on and tells you where to get it. A silent
+  install (an update from inside the app) only writes a note to the installer log.
 
 These are optional. Nothing here is needed to start the app:
 
 - **Git**: shows branch and change information for your projects, lets the app check for new commits, and lets you
   run `git init` in a new project folder.
 - **GitHub CLI (`gh`)**: shows open pull requests on a project's page.
-- **Windows Terminal**: the app keeps its chat terminals in its own tabs, so this is not needed. If you have it,
-  the app can also read and update its profiles when you move a project.
-- **PowerShell 7 (`pwsh`)**: not needed. It is only used to build the installer, and by the developer scripts.
+- **Windows Terminal** and **PowerShell 7 (`pwsh`)**: used when you pop a chat out into its own window. The app
+  starts it in PowerShell 7 when that is installed, otherwise in Windows PowerShell, and inside Windows Terminal
+  when that is installed, otherwise in a plain console window. With Windows Terminal, the app can also update its
+  profiles when you move a project. Chats in the app's own tabs need neither.
 
 ## First run
 
@@ -53,7 +55,8 @@ These are optional. Nothing here is needed to start the app:
    is inside a project's folder are listed under it. Anything else goes under Misc.
 
 The app starts with no projects, only the **Misc** bucket (on your user folder) for chats that fit no project.
-`projects.example.json` in this repository is an example of the file format; the app never copies it.
+`projects.example.json` (in this repository, and in the `app` folder of an installed copy) is an example of the file
+format; the app never copies it.
 
 ## Updating
 
@@ -62,9 +65,21 @@ GitHub whether there is a newer release. If there is, a banner says so, with **U
 new**. **Later** hides the banner until the next version or the next start. Nothing installs until you press
 **Update now**.
 
-**Update now** downloads the installer, checks it against the release's `.sha256` file, runs it quietly, closes
-the app and starts the new version. If anything goes wrong you get a plain message, with **Try again** and a link to
-download it yourself.
+**Update now** downloads the installer and runs it quietly, closes the app and starts the new version. Before it
+runs anything it checks:
+
+- the download comes only from this project's GitHub releases (github.com, or GitHub's own file hosts after a
+  redirect) and is under a size limit (300 MB);
+- the installer's SHA-256 matches the release's `.sha256` file, and it is checked again just before the installer
+  runs;
+- the Windows signature: a valid signature is fine, an unsigned installer is allowed for now, and anything else
+  (a bad signature, or the check could not be made) is refused.
+
+The hash guards against a corrupt or altered download. It does not guard against someone replacing the release on
+GitHub, because the hash file sits beside it. The signature is what will guard against that once the builds are signed.
+
+If a check fails, or anything else goes wrong, you get a plain message with **Try again** and **Download manually**,
+which opens the release page. Updates wait while a project move is running.
 
 In **Settings > General**:
 
@@ -79,14 +94,23 @@ installer.
 
 ## Uninstalling
 
-Use **Settings > Apps > Installed apps > Caezen Home** in Windows. It
-removes the install folder only. Your projects, settings and backups in `%USERPROFILE%\.claude\caezen` are kept,
-so a later install picks up where you left off. Delete that folder yourself to remove everything.
+**Before you uninstall**, if you used Local AI, open **Settings > Local AI** and press **Turn off**. That removes the
+`local-llm` entry from Claude Code and the firewall rule.
 
-If you set up Local AI, Claude Code still has the `local-llm` entry, which now points at a missing file. Remove it
-with:
+Then use **Settings > Apps > Installed apps** in Windows (on Windows 10, **Apps & features**) and choose Caezen Home.
+There is no uninstaller in the Start menu. It removes the app, its Python, the shortcuts and the Start-with-Windows
+shortcut. It never touches your data in `%USERPROFILE%\.claude\caezen`.
 
-    claude mcp remove local-llm
+These can remain, and you can remove them yourself:
+
+- the data folder `%USERPROFILE%\.claude\caezen` (projects, settings, backups, log);
+- the Windows Firewall rule "Caezen Home - Local AI sharing", if you allowed sharing;
+- the Credential Manager entry `CaezenHome/LocalAI`, if you saved an access token;
+- the `local-llm` registration in Claude Code, if you did not turn Local AI off first:
+  `claude mcp remove --scope user local-llm`;
+- the trust entries the app added for your project folders in `~/.claude.json`;
+- the `_caezen-home` folder in your claude-memory repository, if you used the sync;
+- Ollama and any models you downloaded, if you installed them.
 
 ## Your data
 
@@ -116,24 +140,31 @@ It also writes files on your computer, only when you ask it to do something:
 - the optional claude-memory repository, if you use it (see below): `projects.json` links when you move a project,
   and the `_caezen-home` folder when the sync is on.
 
-Nothing is sent to a Caezen server, and there is no telemetry. The only network use is:
+Nothing is sent to a Caezen server, and there is no telemetry. The network use is:
 
+- **Update checks (installed copies).** The app asks GitHub's release service (`api.github.com`) for the latest
+  release, and downloads the installer from the project's GitHub releases (which can redirect to
+  `githubusercontent.com`) when you press **Update now**. It sends the user agent `CaezenHome/<version>`, so GitHub
+  sees your IP address and the version, as with any download. No sign-in is sent. Switch it off with **Check for new
+  versions** in Settings.
 - **Usage figures.** The usage banner uses the figures Claude Code's status line writes to a local file
   (`scripts/statusline_feed.py`, optional). When that file is missing or stale, the app reads the access token from
   Claude Code's own sign-in file (`~/.claude/.credentials.json`) and asks Anthropic's usage service
   (`https://api.anthropic.com/api/oauth/usage`) at most every 30 minutes. The token is only used for that request;
   it is never stored, logged or shown. This is an unofficial endpoint. It can change or stop working without
   notice. You can switch it off in Settings with **Fetch usage from Anthropic**.
-- **Update checks (installed copies).** The app asks GitHub's public releases service
-  (`api.github.com/repos/Caezen/caezen-home`) for the latest release, and downloads the installer from the project's
-  GitHub releases when you press **Update now**. No sign-in is sent. Switch it off with **Check for new versions**
-  in Settings.
 - **Git and GitHub.** `git fetch` on your projects (every 15 minutes by default; change it in Settings) and, if the
   GitHub CLI is installed, `gh pr list` for the pull requests on a project's page. These use your existing git and
   GitHub sign-in.
 - **Local AI.** Only if you turn it on (see Local AI below): requests to the model server you chose, which is this
-  computer unless you name another.
+  computer unless you name another. The setup wizard's **Install Ollama** button runs `winget install
+  Ollama.Ollama`, and its model downloads go through Ollama; both happen only when you press them. If you switch on
+  **Let other computers use this one**, the app listens for requests on port 11435 for as long as it runs. It is
+  off unless you turn it on.
 - **Claude Code itself.** Opening or starting a chat runs the `claude` command, which makes its own requests.
+- **Links.** Links you click open in your browser.
+
+If you use the claude-memory sync, the synced copy in your claude-memory repository includes this computer's name.
 
 ## Run from source (developers)
 
@@ -264,7 +295,7 @@ Each can be overridden with an environment variable, `CAEZEN_LOCAL_AI_MODE`, `CA
 server needs one, is never kept in `settings.json`: set `CAEZEN_LOCAL_AI_TOKEN`, or store it in Windows Credential
 Manager under the name `CaezenHome/LocalAI`. It is sent as `Authorization: Bearer`.
 
-**Register it by hand** (the wizard does this for you; for every chat of your user), from the repository folder with the venv's Python:
+**Register it by hand** (source copies only; the wizard does this for you; for every chat of your user), from the repository folder with the venv's Python:
 
     python caezen_local_server.py --register      # also --unregister and --status
 
@@ -313,7 +344,7 @@ folder setting, otherwise `%USERPROFILE%\Projects`. It is never your user folder
 rule applies to `{apps}/Name` entries in the repository's own `projects.json` when you move a project.
 `CAEZEN_HOME_SYNC_DIR` names another folder to sync through instead of `claude-memory`.
 
-## Tests
+## Tests (source copies only)
 
     uv pip install --python "$env:USERPROFILE\.claude\caezen\venv\Scripts\python.exe" -r requirements-dev.txt
     & "$env:USERPROFILE\.claude\caezen\venv\Scripts\python.exe" -m pytest -q -n 4
