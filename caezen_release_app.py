@@ -25,15 +25,20 @@ RELEASE_CHECK_EVERY_SECONDS = 6 * 60 * 60
 CLOSE_AFTER_SECONDS = 0.3
 
 
+_INIT = threading.Lock()  # makes the lazy set-up below happen once, whichever thread gets there first
+
+
 class ReleaseActions:
     def _release_state_(self) -> threading.Lock:
         if getattr(self, "_release_lock", None) is None:
-            self._release_lock = threading.Lock()
-            self._release = None  # the Release on offer, or None
-            self._release_state = ""
-            self._release_percent = 0
-            self._release_message = ""
-            self._release_check_lock = threading.Lock()  # one check at a time
+            with _INIT:
+                if getattr(self, "_release_lock", None) is None:
+                    self._release = None  # the Release on offer, or None
+                    self._release_state = ""
+                    self._release_percent = 0
+                    self._release_message = ""
+                    self._release_check_lock = threading.Lock()  # one check at a time
+                    self._release_lock = threading.Lock()  # last: its presence means the rest is there
         return self._release_lock
 
     def _release_on(self) -> bool:
@@ -69,13 +74,17 @@ class ReleaseActions:
         threading.Thread(target=self._release_loop, name="caezen-release-check", daemon=True).start()
 
     def _release_loop(self) -> None:
+        ru.sweep_old_updates()  # installers downloaded on an earlier day
         wait = getattr(self, "_release_first", FIRST_RELEASE_CHECK_SECONDS)
         while not self._update_stop.wait(wait):
-            on, _ = self._release_settings()
-            if on:
-                self._release_check()
-            elif on is None:
-                log.warning("release check skipped: settings.json couldn't be read; will retry")
+            try:
+                on, _ = self._release_settings()
+                if on:
+                    self._release_check()
+                elif on is None:
+                    log.warning("release check skipped: settings.json couldn't be read; will retry")
+            except Exception:  # one bad round must not end the checks for good
+                log.exception("release check round failed")
             wait = getattr(self, "_release_every", RELEASE_CHECK_EVERY_SECONDS)
 
     def _release_check(self) -> dict:
@@ -106,7 +115,7 @@ class ReleaseActions:
         if getattr(self, "_variant", ""):
             return {"ok": False, "state": "skipped", "message": "Only the main window checks for updates."}
         r = self._release_check()
-        return {"ok": r["state"] in ("uptodate", "available"), "state": r["state"], "message": r["message"]}
+        return {"ok": r["state"] in ("uptodate", "available", "pending"), "state": r["state"], "message": r["message"]}
 
     def release_install(self) -> dict:
         """Update now: downloads and verifies the installer in the background (progress shows in release_status), then runs
@@ -139,11 +148,11 @@ class ReleaseActions:
 
     def _release_install_run(self, rel: "ru.Release", close) -> None:
         try:
-            path = ru.download_installer(rel, self._app_version(), getattr(self, "_release_opener", None) or ru.default_opener,
+            got = ru.download_installer(rel, self._app_version(), getattr(self, "_release_opener", None) or ru.default_opener,
                                          self._release_progress, getattr(self, "_release_run", None) or subprocess.run)
             if getattr(self, "move_in_flight", lambda: False)():  # a move started since the click: don't quit half-way
                 raise ru.ReleaseError("A project move started. Update once it has finished.")
-            ru.start_installer(path, getattr(self, "_release_popen", None) or subprocess.Popen)
+            ru.start_installer(got, getattr(self, "_release_popen", None) or subprocess.Popen)
         except ru.ReleaseError as exc:
             self._release_failed(str(exc))
             return

@@ -14,10 +14,12 @@ works as a context manager; HTTP errors are raised as urllib.error.HTTPError. No
 import hashlib
 import json
 import logging
+import os
 import re
 import shutil
 import subprocess
 import tempfile
+import time
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -39,6 +41,8 @@ MAX_INSTALLER_BYTES = 300 * 1024 * 1024
 MAX_HASH_BYTES = 4096
 SILENT_FLAGS = ["/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/CLOSEAPPLICATIONS", "/LAUNCHAFTER"]
 DETACHED = 0x00000008 | 0x00000200  # DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP
+EXPECTED_SIGNER = None  # set to a publisher name to require it in the signer's certificate subject (only checked once Valid)
+SWEEP_AFTER_SECONDS = 24 * 3600
 _HEX64 = re.compile(r"^[0-9a-fA-F]{64}$")
 
 
@@ -130,16 +134,29 @@ def release_from(data) -> "Release | None":
     return Release(version, tag, page, name, urls[0], size if isinstance(size, int) else 0, urls[1])
 
 
-def newest(releases, current: Version, prerelease: bool) -> "Release | None":
-    """The highest valid release; a pre-release only when asked for. None when nothing is newer than `current`."""
-    best = None
+def newest(releases, current: Version, prerelease: bool) -> "tuple[Release | None, Version | None]":
+    """(the highest valid release newer than `current`, or None; the highest newer version whose installer assets are missing,
+    or None). A pre-release (by GitHub's flag or by its tag) counts only when asked for; drafts never."""
+    best, missing = None, None
     for data in releases:
-        if not prerelease and isinstance(data, dict) and data.get("prerelease"):
+        if not isinstance(data, dict) or data.get("draft"):
             continue
         rel = release_from(data)
-        if rel and (best is None or rel.version > best.version):
+        if rel is None:
+            tag = data.get("tag_name")
+            try:
+                ver = parse_version(tag) if isinstance(tag, str) and tag.startswith("v") else None
+            except ValueError:
+                ver = None
+            if ver and ver > current and (prerelease or not (data.get("prerelease") or ver.pre)):
+                log.info("release check: %s is out but its installer assets are not usable", tag)
+                missing = ver if missing is None or ver > missing else missing
+            continue
+        if not prerelease and (data.get("prerelease") or rel.version.pre):
+            continue
+        if best is None or rel.version > best.version:
             best = rel
-    return best if best and best.version > current else None
+    return (best if best and best.version > current else None), missing
 
 
 def check(current: str, prerelease: bool = False, opener=default_opener) -> dict:
@@ -147,7 +164,7 @@ def check(current: str, prerelease: bool = False, opener=default_opener) -> dict
     try:
         have = parse_version_or_oldest(current)  # "unknown" (a damaged INSTALLED.json) is older than every release
         data = _get_json(LIST_URL if prerelease else LATEST_URL, current, opener)
-        found = newest(data if prerelease and isinstance(data, list) else [data], have, prerelease)
+        found, missing = newest(data if prerelease and isinstance(data, list) else [data], have, prerelease)
     except ReleaseError as exc:
         log.info("release check: %s", exc)
         return {"state": "failed", "message": str(exc), "release": None}
@@ -156,6 +173,8 @@ def check(current: str, prerelease: bool = False, opener=default_opener) -> dict
     except Exception:
         log.exception("release check crashed")
         return {"state": "failed", "message": "Couldn't check for updates.", "release": None}
+    if found is None and missing is not None:
+        return {"state": "pending", "message": f"Version {missing} is out but its installer isn't available yet", "release": None}
     if found is None:
         log.info("release check: up to date (%s)", current)
         return {"state": "uptodate", "message": f"You're up to date ({current})", "release": None}
@@ -165,7 +184,7 @@ def check(current: str, prerelease: bool = False, opener=default_opener) -> dict
 
 def parse_hash(text: str, name: str) -> str:
     """The SHA-256 from a `<64 hex>  <file name>` line for exactly this file name; ReleaseError otherwise."""
-    for line in text.splitlines():
+    for line in text.lstrip("\ufeff").splitlines():
         parts = line.strip().split(None, 1)
         if len(parts) == 2 and parts[1].lstrip("*") == name and _HEX64.match(parts[0]):
             return parts[0].lower()
@@ -194,20 +213,79 @@ def _fetch_hash(release: Release, current: str, opener) -> str:
     return parse_hash(text.decode("utf-8", "replace"), release.installer_name)
 
 
-def signature_status(path: Path, run=subprocess.run) -> str:
-    """Authenticode status of the file as PowerShell reports it (Valid, NotSigned, HashMismatch, ...); "" if it can't be read."""
-    cmd = ["powershell", "-NoProfile", "-NonInteractive", "-Command",
-           "(Get-AuthenticodeSignature -LiteralPath $args[0]).Status", str(path)]
+def _powershell() -> str:
+    return os.path.join(os.environ.get("SystemRoot", r"C:\Windows"), "System32", "WindowsPowerShell", "v1.0", "powershell.exe")
+
+
+def signature_info(path, run=subprocess.run) -> tuple:
+    """(Authenticode status, signer subject) as PowerShell reports them, e.g. ("Valid", "CN=..."); ("", "") when it can't be
+    read (no PowerShell, a timeout, an error). The path travels in an environment variable, never in the command text."""
+    cmd = [_powershell(), "-NoProfile", "-NonInteractive", "-Command",
+           "$s = Get-AuthenticodeSignature -LiteralPath $env:CZ_UPDATE_FILE; $s.Status; $s.SignerCertificate.Subject"]
     try:
-        done = run(cmd, capture_output=True, text=True, timeout=60, stdin=subprocess.DEVNULL,
+        done = run(cmd, capture_output=True, text=True, timeout=60, stdin=subprocess.DEVNULL, env={**os.environ, "CZ_UPDATE_FILE": str(path)},
                    creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     except (OSError, subprocess.SubprocessError):
-        return ""
-    return (done.stdout or "").strip() if done.returncode == 0 else ""
+        return "", ""
+    if done.returncode != 0:
+        return "", ""
+    lines = (done.stdout or "").strip().splitlines()
+    return (lines[0].strip() if lines else ""), (lines[1].strip() if len(lines) > 1 else "")
+
+
+def signature_status(path, run=subprocess.run) -> str:
+    return signature_info(path, run)[0]
+
+
+def check_signature(path, run=subprocess.run) -> None:
+    """Valid is noted, NotSigned is allowed for now (logged); anything else, including not being able to tell, is refused."""
+    status, subject = signature_info(path, run)
+    if status == "Valid":
+        if EXPECTED_SIGNER and EXPECTED_SIGNER not in subject:
+            raise ReleaseError("The installer is signed by someone unexpected, so it was not used.")
+        log.info("update: installer has a valid signature (%s)", subject)
+    elif status == "NotSigned":
+        log.info("update: installer is not signed; allowed")
+    elif not status:
+        raise ReleaseError("Couldn't verify the installer's signature, so it was not used.")
+    else:
+        raise ReleaseError(f"The installer's signature is not valid ({status}), so it was not used.")
+
+
+class Downloaded(NamedTuple):
+    path: Path
+    sha256: str
+    size: int
+
+
+def _file_sha256(path) -> str:
+    digest = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def sweep_old_updates(now=None, folder=None, older_than: int = SWEEP_AFTER_SECONDS) -> int:
+    """Removes caezen-update-* temp folders last touched over a day ago (earlier installers); returns how many. Never raises."""
+    removed = 0
+    try:
+        root = Path(folder or tempfile.gettempdir())
+        cutoff = (now if now is not None else time.time()) - older_than
+        for entry in root.glob("caezen-update-*"):
+            try:
+                if entry.is_dir() and not entry.is_symlink() and entry.stat().st_mtime < cutoff:
+                    shutil.rmtree(entry, ignore_errors=True)
+                    removed += 1
+            except OSError:
+                pass
+    except OSError:
+        pass
+    return removed
 
 
 def download_installer(release: Release, current: str, opener=default_opener, progress=lambda done, total: None,
-                       run=subprocess.run, cap: int = MAX_INSTALLER_BYTES, mkdtemp=tempfile.mkdtemp) -> Path:
+                       run=subprocess.run, cap: int = MAX_INSTALLER_BYTES, mkdtemp=tempfile.mkdtemp) -> Downloaded:
     """Downloads the installer to a fresh temp folder and verifies it; the folder is removed again on any failure."""
     if release.installer_size > cap:
         raise ReleaseError("The installer is larger than expected, so it was not downloaded.")
@@ -240,14 +318,8 @@ def download_installer(release: Release, current: str, opener=default_opener, pr
         if digest.hexdigest() != expected:
             raise ReleaseError("The downloaded installer doesn't match its checksum, so it was not used.")
         log.info("update: checksum verified (%s)", expected)
-        status = signature_status(target, run)
-        if status == "Valid":
-            log.info("update: installer has a valid signature")
-        elif status not in ("NotSigned", ""):
-            raise ReleaseError(f"The installer's signature is not valid ({status}), so it was not used.")
-        else:
-            log.info("update: installer is not signed (%s)", status or "unknown")
-        return target
+        check_signature(target, run)
+        return Downloaded(target, expected, got)
     except BaseException:
         shutil.rmtree(folder, ignore_errors=True)
         raise
@@ -258,8 +330,17 @@ def installer_command(path) -> list:
     return [str(path), *SILENT_FLAGS]
 
 
-def start_installer(path, popen=subprocess.Popen) -> None:
-    """Runs the installer detached with no window of its own. ReleaseError when it can't be started."""
+def start_installer(downloaded: Downloaded, popen=subprocess.Popen) -> None:
+    """Runs the verified installer detached with no window of its own, after hashing the file again: a file that changed
+    since it was checked is refused. ReleaseError when it can't be started."""
+    path = downloaded.path
+    try:
+        unchanged = Path(path).stat().st_size == downloaded.size and _file_sha256(path) == downloaded.sha256
+    except OSError:
+        unchanged = False
+    if not unchanged:
+        shutil.rmtree(Path(path).parent, ignore_errors=True)
+        raise ReleaseError("The downloaded installer changed after it was checked, so it was not used.")
     try:
         popen(installer_command(path), stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
               close_fds=True, creationflags=DETACHED)

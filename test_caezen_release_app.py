@@ -174,3 +174,64 @@ def test_settings_page_in_installed_mode(tmp_path, monkeypatch, installed):
     assert page["about"]["version"] == "1.0.0" and page["about"]["channel"] == "stable"
     assert rows["auto_update"]["label"] == "Check for new versions" and "disabled_reason" not in rows["auto_update"]
     assert rows["auto_update"]["value"] is True and "prerelease_updates" in rows
+
+
+def test_one_failing_round_does_not_end_the_schedule(tmp_path, monkeypatch, installed):
+    host = host_with(tmp_path, monkeypatch, routes())
+    monkeypatch.setattr(ru, "sweep_old_updates", lambda: 0)
+    calls = []
+    def flaky():
+        calls.append(1)
+        if len(calls) == 1:
+            raise RuntimeError("sample failure")
+        return {"state": "uptodate", "message": ""}
+    host._release_check = flaky
+    host._release_first = host._release_every = 0.01
+    host._start_release_watch()
+    end = time.time() + 5
+    while len(calls) < 3 and time.time() < end:
+        time.sleep(0.01)
+    host._stop_auto_update()
+    assert len(calls) >= 3
+
+
+def test_start_sweeps_old_installer_folders_in_installed_mode_only(tmp_path, monkeypatch, installed):
+    swept = []
+    monkeypatch.setattr(ru, "sweep_old_updates", lambda: swept.append(1) or 0)
+    host = host_with(tmp_path, monkeypatch, routes())
+    host._release_first = 3600
+    host._start_release_watch()
+    end = time.time() + 5
+    while not swept and time.time() < end:
+        time.sleep(0.01)
+    host._stop_auto_update()
+    assert swept == [1]
+
+
+def test_a_release_with_no_installer_yet_is_said_plainly_by_the_manual_check(tmp_path, monkeypatch, installed):
+    r = routes()
+    r[ru.LATEST_URL] = js(release("v1.1.0", sha=False))
+    host = host_with(tmp_path, monkeypatch, r)
+    out = host.update_check_now()
+    assert out == {"ok": True, "state": "pending", "message": "Version 1.1.0 is out but its installer isn't available yet"}
+    assert host.update_status()["release"] is None
+
+
+def test_the_lazy_state_is_set_up_once_from_many_threads(tmp_path, monkeypatch, installed):
+    host = host_with(tmp_path, monkeypatch, routes())
+    seen = set()
+    def grab():
+        seen.add(id(host._release_state_()))
+    threads = [threading.Thread(target=grab) for _ in range(20)]
+    [t.start() for t in threads]
+    [t.join() for t in threads]
+    assert len(seen) == 1
+
+
+def test_an_unverifiable_signature_shows_the_error_and_starts_nothing(tmp_path, monkeypatch, installed):
+    host = host_with(tmp_path, monkeypatch, routes())
+    host._release_run = lambda *a, **k: type("R", (), {"returncode": 1, "stdout": ""})()
+    host.update_check_now()
+    host.release_install()
+    s = wait_for(host, "error")
+    assert "signature" in s["message"] and host.started == [] and not host.closed.is_set()

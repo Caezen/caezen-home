@@ -3,7 +3,13 @@ fake HTTP layer (no network). Names and numbers are invented."""
 import hashlib
 import io
 import json
+import os
+import subprocess
+import sys
+import time
 import urllib.error
+import urllib.request
+from pathlib import Path
 
 import pytest
 
@@ -91,8 +97,9 @@ def test_an_unknown_current_version_is_older_than_any_release():
 
 @pytest.mark.parametrize("bad", [release(sha=False), release(exe=False), release(tag="1.1.0"), release(tag="vx"),
                                  release(html="https://evil.example/Caezen/caezen-home/x")])
-def test_a_release_without_both_exact_assets_or_with_a_bad_link_is_ignored(bad):
-    assert ru.check("1.0.0", False, Net({ru.LATEST_URL: js(bad)}))["state"] == "uptodate"
+def test_a_release_without_both_exact_assets_or_with_a_bad_link_is_never_offered(bad):
+    r = ru.check("1.0.0", False, Net({ru.LATEST_URL: js(bad)}))
+    assert r["state"] in ("uptodate", "pending") and r["release"] is None
 
 
 def test_assets_must_match_the_contract_names_for_that_version():
@@ -137,8 +144,9 @@ def tmp(tmp_path):
 def test_download_verifies_the_hash_and_reports_progress(tmp):
     rel, net = rel_and_net()
     seen = []
-    path = download(rel, net, tmp, progress=lambda d, t: seen.append((d, t)))
-    assert path.read_bytes() == BODY and path.name == rel.installer_name
+    got = download(rel, net, tmp, progress=lambda d, t: seen.append((d, t)))
+    path = got.path
+    assert path.read_bytes() == BODY and path.name == rel.installer_name and got.sha256 == HASH and got.size == len(BODY)
     assert seen[-1][0] == len(BODY)
 
 
@@ -185,7 +193,7 @@ def test_a_redirect_to_an_untrusted_host_is_refused(tmp):
 
 def test_a_redirect_to_githubs_file_host_is_fine(tmp):
     rel, net = rel_and_net(final="https://objects.githubusercontent.com/abc")
-    assert download(rel, net, tmp).read_bytes() == BODY
+    assert download(rel, net, tmp).path.read_bytes() == BODY
 
 
 def test_hosts():
@@ -195,30 +203,147 @@ def test_hosts():
     assert not ru.trusted_host("https://evilgithubusercontent.com/x", final=True)
 
 
-@pytest.mark.parametrize("status,ok", [("Valid", True), ("NotSigned", True), ("HashMismatch", False), ("NotTrusted", False)])
+def fake_run(stdout, code=0):
+    return lambda *a, **k: type("R", (), {"returncode": code, "stdout": stdout})()
+
+
+@pytest.mark.parametrize("status,ok", [("Valid", True), ("NotSigned", True), ("HashMismatch", False), ("NotTrusted", False),
+                                       ("", False)])
 def test_signature_rules(tmp, status, ok):
     rel, net = rel_and_net()
-    run = lambda *a, **k: type("R", (), {"returncode": 0, "stdout": status + "\r\n"})()
+    run = fake_run(status + "\r\n")
     if ok:
-        assert download(rel, net, tmp, run=run).exists()
+        assert download(rel, net, tmp, run=run).path.exists()
     else:
         with pytest.raises(ru.ReleaseError, match="signature"):
             download(rel, net, tmp, run=run)
+        assert not (tmp / "d").exists()
 
 
-def test_the_installer_command_line_is_exact_and_detached():
+@pytest.mark.parametrize("bad", [subprocess.TimeoutExpired("powershell", 60), FileNotFoundError("no powershell")])
+def test_a_signature_check_that_cannot_run_refuses_the_installer(tmp, bad):
+    rel, net = rel_and_net()
+    def run(*a, **k):
+        raise bad
+    with pytest.raises(ru.ReleaseError, match="Couldn't verify"):
+        download(rel, net, tmp, run=run)
+
+
+def test_a_failing_powershell_refuses_too(tmp):
+    rel, net = rel_and_net()
+    with pytest.raises(ru.ReleaseError, match="Couldn't verify"):
+        download(rel, net, tmp, run=fake_run("Valid", code=1))
+
+
+def test_the_signature_command_uses_the_system_powershell_and_an_env_var(tmp_path):
+    seen = {}
+    def run(cmd, **kw):
+        seen.update(cmd=cmd, **kw)
+        return type("R", (), {"returncode": 0, "stdout": "Valid\nCN=Sample Publisher\n"})()
+    assert ru.signature_info(tmp_path / "a b.exe", run) == ("Valid", "CN=Sample Publisher")
+    assert seen["cmd"][0].lower().endswith(r"system32\windowspowershell\v1.0\powershell.exe")
+    assert seen["cmd"][1:4] == ["-NoProfile", "-NonInteractive", "-Command"] and "$env:CZ_UPDATE_FILE" in seen["cmd"][4]
+    assert len(seen["cmd"]) == 5 and "a b.exe" not in seen["cmd"][4]
+    assert seen["env"]["CZ_UPDATE_FILE"] == str(tmp_path / "a b.exe") and seen["timeout"] and seen["creationflags"] == getattr(subprocess, "CREATE_NO_WINDOW", 0)
+
+
+def test_an_expected_signer_is_required_once_pinned(tmp, monkeypatch):
+    rel, net = rel_and_net()
+    run = fake_run("Valid\nCN=Someone Else\n")
+    assert ru.EXPECTED_SIGNER is None
+    assert download(rel, net, tmp, run=run).path.exists()
+    monkeypatch.setattr(ru, "EXPECTED_SIGNER", "Sample Publisher")
+    with pytest.raises(ru.ReleaseError, match="unexpected"):
+        download(rel, net, tmp, run=run)
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="Authenticode is Windows only")
+def test_the_real_signature_check_on_a_signed_and_an_unsigned_file(tmp_path):
+    notepad = Path(os.environ.get("SystemRoot", r"C:\Windows")) / "System32" / "notepad.exe"
+    assert ru.signature_status(notepad) == "Valid"
+    plain = tmp_path / "plain.ps1"  # a file type PowerShell can read a signature from, with none on it
+    plain.write_text("Write-Output 'sample'\n", encoding="utf-8")
+    assert ru.signature_status(plain) == "NotSigned"
+
+
+def test_the_installer_command_line_is_exact_and_detached(tmp_path):
     assert ru.installer_command(r"C:\t\CaezenHome-Setup-1.1.0.exe") == [
         r"C:\t\CaezenHome-Setup-1.1.0.exe", "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/CLOSEAPPLICATIONS", "/LAUNCHAFTER"]
+    exe = tmp_path / "x.exe"
+    exe.write_bytes(BODY)
+    good = ru.Downloaded(exe, HASH, len(BODY))
     got = {}
-    ru.start_installer("x.exe", lambda cmd, **kw: got.update(cmd=cmd, **kw))
-    assert got["creationflags"] == 0x208 and got["cmd"][0] == "x.exe"
+    ru.start_installer(good, lambda cmd, **kw: got.update(cmd=cmd, **kw))
+    assert got["creationflags"] == 0x208 and got["cmd"][0] == str(exe)
     with pytest.raises(ru.ReleaseError):
-        ru.start_installer("x.exe", lambda *a, **k: (_ for _ in ()).throw(OSError("no")))
+        ru.start_installer(good, lambda *a, **k: (_ for _ in ()).throw(OSError("no")))
+
+
+def test_a_file_that_changed_after_it_was_checked_is_not_started(tmp_path):
+    folder = tmp_path / "caezen-update-x"
+    folder.mkdir()
+    exe = folder / "x.exe"
+    exe.write_bytes(BODY)
+    good = ru.Downloaded(exe, HASH, len(BODY))
+    for tamper in (b"Z" * len(BODY), BODY + b"!"):  # same size, different bytes; and a different size
+        exe.write_bytes(tamper)
+        called = []
+        with pytest.raises(ru.ReleaseError, match="changed"):
+            ru.start_installer(good, lambda *a, **k: called.append(1))
+        assert called == [] and not folder.exists()  # and the bad download is removed
+        folder.mkdir()
+        exe.write_bytes(BODY)
+    exe.unlink()
+    with pytest.raises(ru.ReleaseError, match="changed"):
+        ru.start_installer(good, lambda *a, **k: None)
 
 
 def test_default_download_folder_prefix(tmp_path):
     seen = {}
     rel, net = rel_and_net()
     ru.download_installer(rel, "1.0.0", net, mkdtemp=lambda prefix: seen.setdefault("p", prefix) and str(tmp_path),
-                          run=lambda *a, **k: type("R", (), {"returncode": 0, "stdout": ""})())
+                          run=fake_run("NotSigned"))
     assert seen["p"] == "caezen-update-"
+
+
+def test_the_redirect_guard_checks_every_hop():
+    guard = ru._SafeRedirects()
+    req = urllib.request.Request("https://github.com/Caezen/caezen-home/releases/download/v1/x.exe")
+    for bad in ("https://evil.com/x", "http://objects.githubusercontent.com/x", "https://evilgithubusercontent.com/x",
+                "https://github.com@evil.com/x", "https://github.com.evil.com/x", "ftp://github.com/x"):
+        with pytest.raises(urllib.error.URLError):
+            guard.redirect_request(req, None, 302, "Found", {}, bad)
+    for good in ("https://objects.githubusercontent.com/abc?x=1", "https://github.com/Caezen/caezen-home/x",
+                 "https://release-assets.githubusercontent.com/y"):
+        assert guard.redirect_request(req, None, 302, "Found", {}, good).full_url == good
+
+
+def test_a_checksum_file_with_a_byte_order_mark_is_read():
+    assert ru.parse_hash("\ufeff" + HASH + "  CaezenHome-Setup-1.1.0.exe\n", "CaezenHome-Setup-1.1.0.exe") == HASH
+
+
+def test_a_tag_with_a_prerelease_part_is_a_prerelease_even_if_the_flag_is_off():
+    r = ru.check("1.0.0", False, Net({ru.LATEST_URL: js(release("v1.2.0-rc.1", pre=False))}))
+    assert r["state"] == "uptodate"
+    assert ru.check("1.0.0", True, Net({ru.LIST_URL: js([release("v1.2.0-rc.1", pre=False)])}))["state"] == "available"
+
+
+def test_a_newer_release_without_its_assets_is_reported_as_not_ready():
+    r = ru.check("1.0.0", False, Net({ru.LATEST_URL: js(release("v1.1.0", sha=False))}))
+    assert r["state"] == "pending" and r["message"] == "Version 1.1.0 is out but its installer isn't available yet" and r["release"] is None
+    listing = [release("v1.2.0", exe=False), release("v1.1.0")]  # an older one that is complete is still offered
+    assert ru.check("1.0.0", True, Net({ru.LIST_URL: js(listing)}))["release"].tag == "v1.1.0"
+    assert ru.check("1.1.0", False, Net({ru.LATEST_URL: js(release("v1.1.0", sha=False))}))["state"] == "uptodate"
+
+
+def test_old_update_folders_are_swept_and_new_ones_kept(tmp_path):
+    old, new, other = tmp_path / "caezen-update-old", tmp_path / "caezen-update-new", tmp_path / "other-old"
+    for d in (old, new, other):
+        d.mkdir()
+        (d / "f").write_bytes(b"x")
+    two_days = time.time() - 2 * 86400
+    os.utime(old, (two_days, two_days))
+    os.utime(other, (two_days, two_days))
+    assert ru.sweep_old_updates(folder=tmp_path) == 1
+    assert not old.exists() and new.exists() and other.exists()
+    assert ru.sweep_old_updates(folder=tmp_path / "missing") == 0
