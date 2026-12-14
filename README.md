@@ -200,7 +200,7 @@ Make a shortcut on the desktop or in the Start menu:
 A taskbar button and the running window only group together when both carry the same AppUserModelID. To stamp
 that ID onto your shortcut (it changes nothing else), run:
 
-    & "$env:USERPROFILE\.claude\caezen\venv\Scripts\python.exe" set_shortcut_appid.py "C:\path\to\Caezen Home.lnk"
+    & "$env:USERPROFILE\.claude\caezen\venv\Scripts\python.exe" set_shortcut_appid.py "C:\path\to\Caezen.lnk"
 
 Do this before pinning the shortcut to the taskbar, or unpin and pin it again afterwards.
 
