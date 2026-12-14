@@ -7,48 +7,43 @@ the chats you have open in one window.
 It is a small window (pywebview on WebView2) written in Python with a plain JavaScript interface. It runs on your
 own computer and keeps its settings in your user folder, outside this repository.
 
-## Requirements
-
-- Windows 10 or 11
-- [Claude Code](https://docs.claude.com/en/docs/claude-code) installed and signed in
-- [Git](https://git-scm.com/)
-- [PowerShell 7](https://learn.microsoft.com/powershell/scripting/install/installing-powershell-on-windows) (`pwsh`)
-- [uv](https://docs.astral.sh/uv/), to create the Python environment
-- The WebView2 runtime (normally already installed with Windows 10 and 11)
-- Optional: Windows Terminal, and the GitHub CLI (`gh`) for open pull requests on a project's page
-
+It runs on Windows 10 and 11 (64-bit) only. There is no macOS or Linux version yet.
 ## Install
 
-Clone the repository:
+1. Download `CaezenHome-Setup-<version>.exe` from the
+   [latest release](https://github.com/Caezen/caezen-home/releases/latest).
+2. Run it. It installs for your user only, into `%LOCALAPPDATA%\Programs\Caezen Home`, so it needs no admin
+   rights. It adds a Start menu shortcut, and offers a desktop shortcut.
+3. Start **Caezen Home** from the Start menu.
 
-    git clone https://github.com/Caezen/caezen-home.git
+The installer includes its own Python, so you do not need to install Python or anything else for the app itself.
 
-Then, from its folder, create an environment outside the repository and install the requirements. In PowerShell:
+**Windows may warn you.** While the installers are not signed, Windows SmartScreen can say "Windows protected your
+PC". Choose **More info**, then **Run anyway**. Once a release is signed, the warning should go.
 
-    uv venv "$env:USERPROFILE\.claude\caezen\venv" --python 3.13
-    uv pip install --python "$env:USERPROFILE\.claude\caezen\venv\Scripts\python.exe" -r requirements.txt
+**Check your download (optional).** Each release has a `.sha256` file next to the installer. In PowerShell, from the
+folder you downloaded to:
 
-Run the app (`pythonw` gives no console window):
+    Get-FileHash .\CaezenHome-Setup-<version>.exe -Algorithm SHA256
+    Get-Content .\CaezenHome-Setup-<version>.exe.sha256
 
-    & "$env:USERPROFILE\.claude\caezen\venv\Scripts\pythonw.exe" "<repository folder>\caezen_app.py"
+The two hashes should be the same.
 
-In cmd, write `%USERPROFILE%` instead of `$env:USERPROFILE` (and leave out the `&`). The rest of this file uses
-PowerShell syntax unless it says otherwise.
+### What you need
 
-## A shortcut with the icon
+- Windows 10 or 11, 64-bit.
+- [Claude Code](https://docs.claude.com/en/docs/claude-code/setup) installed and signed in.
+- The Microsoft Edge WebView2 runtime. It comes with Windows 10 and 11 in almost every case. The installer checks
+  for it and tells you where to get it if it is missing.
 
-Make a shortcut on the desktop or in the Start menu:
+These are optional. Nothing here is needed to start the app:
 
-- Target: `C:\Users\<you>\.claude\caezen\venv\Scripts\pythonw.exe "<repository folder>\caezen_app.py"` (write the full path: a shortcut does not reliably expand `%USERPROFILE%`)
-- Start in: the repository folder
-- Icon: `caezen.ico` in the repository folder
-
-A taskbar button and the running window only group together when both carry the same AppUserModelID. To stamp
-that ID onto your shortcut (it changes nothing else), run:
-
-    & "$env:USERPROFILE\.claude\caezen\venv\Scripts\python.exe" set_shortcut_appid.py "C:\path\to\Caezen Home.lnk"
-
-Do this before pinning the shortcut to the taskbar, or unpin and pin it again afterwards.
+- **Git**: shows branch and change information for your projects, lets the app check for new commits, and lets you
+  run `git init` in a new project folder.
+- **GitHub CLI (`gh`)**: shows open pull requests on a project's page.
+- **Windows Terminal**: the app keeps its chat terminals in its own tabs, so this is not needed. If you have it,
+  the app can also read and update its profiles when you move a project.
+- **PowerShell 7 (`pwsh`)**: not needed. It is only used to build the installer, and by the developer scripts.
 
 ## First run
 
@@ -60,29 +55,44 @@ Do this before pinning the shortcut to the taskbar, or unpin and pin it again af
 The app starts with no projects, only the **Misc** bucket (on your user folder) for chats that fit no project.
 `projects.example.json` in this repository is an example of the file format; the app never copies it.
 
+## Updating
+
+**Installed copies** look after themselves. About 30 seconds after start-up, and then every 6 hours, the app asks
+GitHub whether there is a newer release. If there is, a banner says so, with **Update now**, **Later** and **What's
+new**. **Later** hides the banner until the next version or the next start. Nothing installs until you press
+**Update now**.
+
+**Update now** downloads the installer, checks it against the release's `.sha256` file, runs it quietly, closes
+the app and starts the new version. If anything goes wrong you get a plain message, with **Try again** and a link to
+download it yourself.
+
+In **Settings > General**:
+
+- **Check for new versions** switches the checks off. **Check for updates now** (also in Settings) checks once.
+- **Get pre-release versions** (off by default) also offers test versions (`1.1.0-rc.1`, say) before they reach
+  everyone. Leave it off unless you want to try them.
+
+An installed copy never runs `git pull` and never installs packages by itself. New packages arrive in the next
+installer.
+
+**A copy run from source** (see below) updates with `git pull`, and by itself unless you turn that off.
+
+## Uninstalling
+
+Use **Settings > Apps > Installed apps > Caezen Home** in Windows. It
+removes the install folder only. Your projects, settings and backups in `%USERPROFILE%\.claude\caezen` are kept,
+so a later install picks up where you left off. Delete that folder yourself to remove everything.
+
+If you set up Local AI, Claude Code still has the `local-llm` entry, which now points at a missing file. Remove it
+with:
+
+    claude mcp remove local-llm
+
 ## Your data
 
 Everything the app saves lives in `%USERPROFILE%\.claude\caezen\`: `projects.json`, `assign.json`,
 `settings.json`, `chats-cache.json`, backups and the log `caezen_app.log`. Set the environment variable
 `CAEZEN_HOME_DATA` to use another folder.
-
-## Updating
-
-Pull the latest code:
-
-    git pull
-
-A running app notices the new code and shows a banner with a **Restart** button. You can also close the window and
-start it again.
-
-The app also installs new or changed packages from `requirements.txt` into its virtual environment by itself: at
-start-up, and right after an automatic update pulls new code. If a package it needs was already loaded, the banner asks
-for a restart, and the Restart button then installs it as the app closes. The start-up check uses whatever
-`requirements.txt` is in the app folder, even with automatic updates switched off, so a development checkout on an older
-branch can change the shared virtual environment. You only need to run the command by hand when the banner says it couldn't (it shows the command with a
-**Copy** button), or when the app isn't running from a virtual environment (it never installs outside one):
-
-    uv pip install --python "$env:USERPROFILE\.claude\caezen\venv\Scripts\python.exe" -r requirements.txt
 
 ## Privacy
 
@@ -114,12 +124,72 @@ Nothing is sent to a Caezen server, and there is no telemetry. The only network 
   (`https://api.anthropic.com/api/oauth/usage`) at most every 30 minutes. The token is only used for that request;
   it is never stored, logged or shown. This is an unofficial endpoint. It can change or stop working without
   notice. You can switch it off in Settings with **Fetch usage from Anthropic**.
+- **Update checks (installed copies).** The app asks GitHub's public releases service
+  (`api.github.com/repos/Caezen/caezen-home`) for the latest release, and downloads the installer from the project's
+  GitHub releases when you press **Update now**. No sign-in is sent. Switch it off with **Check for new versions**
+  in Settings.
 - **Git and GitHub.** `git fetch` on your projects (every 15 minutes by default; change it in Settings) and, if the
   GitHub CLI is installed, `gh pr list` for the pull requests on a project's page. These use your existing git and
   GitHub sign-in.
 - **Local AI.** Only if you turn it on (see Local AI below): requests to the model server you chose, which is this
   computer unless you name another.
 - **Claude Code itself.** Opening or starting a chat runs the `claude` command, which makes its own requests.
+
+## Run from source (developers)
+
+Most people should use the installer above. To run the code directly you also need
+[Git](https://git-scm.com/) and [uv](https://docs.astral.sh/uv/), to create the Python environment.
+
+Clone the repository:
+
+    git clone https://github.com/Caezen/caezen-home.git
+
+Then, from its folder, create an environment outside the repository and install the requirements. In PowerShell:
+
+    uv venv "$env:USERPROFILE\.claude\caezen\venv" --python 3.13
+    uv pip install --python "$env:USERPROFILE\.claude\caezen\venv\Scripts\python.exe" -r requirements.txt
+
+Run the app (`pythonw` gives no console window):
+
+    & "$env:USERPROFILE\.claude\caezen\venv\Scripts\pythonw.exe" "<repository folder>\caezen_app.py"
+
+In cmd, write `%USERPROFILE%` instead of `$env:USERPROFILE` (and leave out the `&`). The rest of this file uses
+PowerShell syntax unless it says otherwise.
+
+### A shortcut with the icon
+
+Make a shortcut on the desktop or in the Start menu:
+
+- Target: `C:\Users\<you>\.claude\caezen\venv\Scripts\pythonw.exe "<repository folder>\caezen_app.py"` (write the full path: a shortcut does not reliably expand `%USERPROFILE%`)
+- Start in: the repository folder
+- Icon: `caezen.ico` in the repository folder
+
+A taskbar button and the running window only group together when both carry the same AppUserModelID. To stamp
+that ID onto your shortcut (it changes nothing else), run:
+
+    & "$env:USERPROFILE\.claude\caezen\venv\Scripts\python.exe" set_shortcut_appid.py "C:\path\to\Caezen Home.lnk"
+
+Do this before pinning the shortcut to the taskbar, or unpin and pin it again afterwards.
+
+### Updating a source copy
+
+A copy run from a git checkout updates itself from GitHub (the setting is called **Update automatically from
+GitHub**) as it always did. You can also pull the latest code yourself:
+
+    git pull
+
+A running app notices the new code and shows a banner with a **Restart** button. You can also close the window and
+start it again.
+
+The app also installs new or changed packages from `requirements.txt` into its virtual environment by itself: at
+start-up, and right after an automatic update pulls new code. If a package it needs was already loaded, the banner asks
+for a restart, and the Restart button then installs it as the app closes. The start-up check uses whatever
+`requirements.txt` is in the app folder, even with automatic updates switched off, so a development checkout on an older
+branch can change the shared virtual environment. You only need to run the command by hand when the banner says it couldn't (it shows the command with a
+**Copy** button), or when the app isn't running from a virtual environment (it never installs outside one):
+
+    uv pip install --python "$env:USERPROFILE\.claude\caezen\venv\Scripts\python.exe" -r requirements.txt
+
 
 ## Local AI (optional)
 
