@@ -1,4 +1,4 @@
-# Caezen Home
+# Caezen
 
 A Windows desktop app for running and organising your Claude Code chats by project. It shows your chats grouped
 under the projects you set up, lets you open, rename, archive and search them, and keeps the terminal tabs for
@@ -9,13 +9,15 @@ own computer and keeps its settings in your user folder, outside this repository
 
 It runs on Windows 10 and 11 (64-bit) only. There is no macOS or Linux version yet.
 
+The repository is named `caezen-home` for historical reasons.
+
 ## Install
 
-1. Download `CaezenHome-Setup-<version>.exe` from the
+1. Download `Caezen-Setup-<version>.exe` from the
    [latest release](https://github.com/Caezen/caezen-home/releases/latest).
-2. Run it. It installs for your user only, into `%LOCALAPPDATA%\Programs\Caezen Home`, so it needs no admin
+2. Run it. It installs for your user only, into `%LOCALAPPDATA%\Programs\Caezen`, so it needs no admin
    rights. It adds a Start menu shortcut, and offers a desktop shortcut.
-3. Start **Caezen Home** from the Start menu.
+3. Start **Caezen** from the Start menu.
 
 The installer includes its own Python, so you do not need to install Python or anything else for the app itself.
 
@@ -25,7 +27,7 @@ PC". Choose **More info**, then **Run anyway**. Once a release is signed, the wa
 **Check your download (optional).** Each release has a `.sha256` file next to the installer. In PowerShell, from the
 folder you downloaded to:
 
-    (Get-FileHash .\CaezenHome-Setup-<version>.exe -Algorithm SHA256).Hash -eq (Get-Content .\CaezenHome-Setup-<version>.exe.sha256).Split(' ')[0]
+    (Get-FileHash .\Caezen-Setup-<version>.exe -Algorithm SHA256).Hash -eq (Get-Content .\Caezen-Setup-<version>.exe.sha256).Split(' ')[0]
 
 It should print `True`.
 
@@ -97,7 +99,7 @@ installer.
 **Before you uninstall**, if you used Local AI, open **Settings > Local AI** and press **Turn off**. That removes the
 `local-llm` entry from Claude Code and the firewall rule.
 
-Then use **Settings > Apps > Installed apps** in Windows (on Windows 10, **Apps & features**) and choose Caezen Home.
+Then use **Settings > Apps > Installed apps** in Windows (on Windows 10, **Apps & features**) and choose Caezen.
 There is no uninstaller in the Start menu. It removes the app, its Python, the shortcuts and the Start-with-Windows
 shortcut. It never touches your data in `%USERPROFILE%\.claude\caezen`.
 
@@ -120,7 +122,7 @@ Everything the app saves lives in `%USERPROFILE%\.claude\caezen\`: `projects.jso
 
 ## Privacy
 
-Caezen Home works on your computer. It reads:
+Caezen works on your computer. It reads:
 
 - your Claude Code chats and settings under `%USERPROFILE%\.claude` (chat transcripts, `~/.claude.json`, agent, skill
   and memory files) to list, search and open them;
@@ -144,7 +146,7 @@ Nothing is sent to a Caezen server, and there is no telemetry. The network use i
 
 - **Update checks (installed copies).** The app asks GitHub's release service (`api.github.com`) for the latest
   release, and downloads the installer from the project's GitHub releases (which can redirect to
-  `githubusercontent.com`) when you press **Update now**. It sends the user agent `CaezenHome/<version>`, so GitHub
+  `githubusercontent.com`) when you press **Update now**. It sends the user agent `Caezen/<version>`, so GitHub
   sees your IP address and the version, as with any download. No sign-in is sent. Switch it off with **Check for new
   versions** in Settings.
 - **Usage figures.** The usage banner uses the figures Claude Code's status line writes to a local file
@@ -270,18 +272,18 @@ cheapest Claude model's list price, so it is deliberately low and is a guide, no
 Local AI is off and nothing was ever logged. Both only read what is already on disk.
 
 **Sharing with other computers.** With Local AI set to **This computer**, the switch **Let other computers use this
-one** (off by default) shares this computer's model server on port 11435, for as long as Caezen Home is running. On
+one** (off by default) shares this computer's model server on port 11435, for as long as Caezen is running. On
 the other computer choose **Another computer** and type one of the addresses shown (each has a Copy button). There is
 no password yet: any device on your home network or Tailscale can use your models. Only using a model is passed on
 (chat, generate, embeddings, the model list); downloading, deleting or creating models is refused, as are callers
 outside private networks and requests from web pages. Windows needs a firewall rule for this: the section has an
 **Allow through Windows Firewall** button (Windows asks permission) and a **Remove firewall rule** button. With
-sharing on, Caezen Home also starts Ollama at launch if it is installed but not running.
+sharing on, Caezen also starts Ollama at launch if it is installed but not running.
 
 **Engines.** Ollama, or anything that speaks the OpenAI API (LM Studio, llama.cpp server, vLLM). The address is what
 matters: Ollama listens on port 11434 and LM Studio on 1234 by default.
 
-**Settings.** The wizard writes these; the server reads `settings.json` in the Caezen Home data folder (per computer):
+**Settings.** The wizard writes these; the server reads `settings.json` in the Caezen data folder (per computer):
 
     "local_ai_mode": "this",            // off | this (this computer) | other (another computer, needs local_ai_url)
     "local_ai_engine": "ollama",        // ollama | openai
@@ -291,7 +293,7 @@ matters: Ollama listens on port 11434 and LM Studio on 1234 by default.
     "local_ai_model_search": ""         // the embedding model
 
 Each can be overridden with an environment variable, `CAEZEN_LOCAL_AI_MODE`, `CAEZEN_LOCAL_AI_URL`,
-`CAEZEN_LOCAL_AI_MODEL_SUMMARISE` and so on, so the server also runs outside Caezen Home. An access token, if the
+`CAEZEN_LOCAL_AI_MODEL_SUMMARISE` and so on, so the server also runs outside Caezen. An access token, if the
 server needs one, is never kept in `settings.json`: set `CAEZEN_LOCAL_AI_TOKEN`, or store it in Windows Credential
 Manager under the name `CaezenHome/LocalAI`. It is sent as `Authorization: Bearer`.
 
@@ -332,7 +334,7 @@ model for a job, the tool says "unavailable" and Claude does the work itself.
 ## Optional: claude-memory sync
 
 If you keep a git repository at `%USERPROFILE%\.claude\claude-memory` to share Claude Code memory between your
-computers, Caezen Home can keep its own project list and chat state in a `_caezen-home` folder inside it, so your
+computers, Caezen can keep its own project list and chat state in a `_caezen-home` folder inside it, so your
 projects follow you between computers. Without that folder the app does nothing here. The sync is paused (and
 Settings says so under the Projects folder row) until a Projects folder exists on that computer. When you then choose one,
 the app first imports a newer synced copy (after backing up your local files), and it never writes over a synced
@@ -359,7 +361,7 @@ GitHub CLI.
 
 ## Contributing and security
 
-Caezen Home does not take outside contributions (pull requests or issues). Fork it if you want to change it:
+Caezen does not take outside contributions (pull requests or issues). Fork it if you want to change it:
 [CONTRIBUTING.md](CONTRIBUTING.md) explains how to build and test a copy. To report a vulnerability, see
 [SECURITY.md](SECURITY.md).
 
@@ -369,5 +371,5 @@ MIT. See [LICENSE](LICENSE). Third-party components are listed in [THIRD_PARTY_N
 
 The Caezen name and CZ logo belong to Caezen Ltd and are not covered by the MIT licence.
 
-Not affiliated with Anthropic. Caezen Home is an independent project. Claude and Claude Code are trademarks of
+Not affiliated with Anthropic. Caezen is an independent project. Claude and Claude Code are trademarks of
 Anthropic.

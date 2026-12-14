@@ -1,4 +1,4 @@
-# Releasing Caezen Home
+# Releasing Caezen
 
 How to cut a release. The build, the test install and the draft release are done by
 `.github/workflows/release.yml`. You only tag, check and publish.
@@ -22,7 +22,7 @@ How to cut a release. The build, the test install and the draft release are done
    kept), signs it if signing is set up, writes the `.sha256` file and creates a **draft** release. It never
    publishes by itself. A tag with a `-` in it is marked as a pre-release.
 5. Open the draft on the [releases page](https://github.com/Caezen/caezen-home/releases). Check:
-   - the assets: `CaezenHome-Setup-<version>.exe` and `CaezenHome-Setup-<version>.exe.sha256`;
+   - the assets: `Caezen-Setup-<version>.exe` and `Caezen-Setup-<version>.exe.sha256`;
    - the notes (they are generated from the pull requests; edit them so a new user can read them);
    - the hash: `Get-FileHash` on the downloaded `.exe` matches the `.sha256` file.
 6. Publish it: **Publish release** in the GitHub UI, or
