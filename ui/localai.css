@@ -1,4 +1,4 @@
-/* Caezen Home: the Local AI section of Settings and its setup wizard (localai.js, localai-wizard.js). Colours come from
+/* Caezen: the Local AI section of Settings and its setup wizard (localai.js, localai-wizard.js). Colours come from
    the theme variables, so light and dark both follow. */
 .slai { display: block }
 .slai-dl { display: grid; gap: 4px; margin: 8px 0 0 }

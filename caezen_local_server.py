@@ -69,7 +69,7 @@ def build_server():
 
 
 def main(argv=None) -> int:
-    parser = argparse.ArgumentParser(description="Caezen Home local AI server (MCP, stdio).")
+    parser = argparse.ArgumentParser(description="Caezen local AI server (MCP, stdio).")
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--register", action="store_true", help="add it to Claude Code (user scope)")
     group.add_argument("--unregister", action="store_true", help="remove it from Claude Code")

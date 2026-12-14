@@ -1,4 +1,4 @@
-/* Caezen Home update notice: a slim banner under the top bar when the app's code on disk is newer than the code this
+/* Caezen update notice: a slim banner under the top bar when the app's code on disk is newer than the code this
    window started with (a PR was merged under it). Polls window.pywebview.api.update_status() every 60 s and on window
    focus. Restart calls restart_app(); Later hides it until the version changes again. A second banner says an update is
    waiting but can't be applied automatically (status.blocked, status.reason); Dismiss hides it for this session (until the
@@ -6,7 +6,7 @@
    {updated: true, from: "a", to: "b"} or {blocked: true, reason: "..."}. status.deps is the package install's outcome
    ({state: installed|restart|failed|manual, packages, message, command}): restart reuses the restart banner, failed and
    manual show the message with the command and Copy, installed shows nothing. status.release is an installed copy's new
-   release ({version, html_url, state: available|downloading|starting|error, percent, message}): "Caezen Home 1.1.0 is
+   release ({version, html_url, state: available|downloading|starting|error, percent, message}): "Caezen 1.1.0 is
    available" with Update now / Later / What's new, then the download's progress, or a plain error with Try again and
    Download manually. Later hides it for that version until the app starts again. */
 const CZUpdate = (() => {
@@ -40,10 +40,10 @@ const CZUpdate = (() => {
   const releaseLink = (r, text, act) => `<button class="btn sm ghost" type="button" data-upd="${act}" data-url="${CZ.esc(r.html_url)}">${text}</button>`;
   function releaseBanner(r) {
     const v = CZ.esc(r.version);
-    if (r.state === "downloading") return `<div class="fmt warn" role="status">${ICON}<div class="fmt-body"><p class="fmt-head" data-upd-release>Downloading Caezen Home ${v}… ${Number(r.percent) || 0}%</p></div></div>`;
-    if (r.state === "starting") return `<div class="fmt warn" role="status">${ICON}<div class="fmt-body"><p class="fmt-head" data-upd-release>Installing Caezen Home ${v}… it will reopen by itself.</p></div></div>`;
+    if (r.state === "downloading") return `<div class="fmt warn" role="status">${ICON}<div class="fmt-body"><p class="fmt-head" data-upd-release>Downloading Caezen ${v}… ${Number(r.percent) || 0}%</p></div></div>`;
+    if (r.state === "starting") return `<div class="fmt warn" role="status">${ICON}<div class="fmt-body"><p class="fmt-head" data-upd-release>Installing Caezen ${v}… it will reopen by itself.</p></div></div>`;
     const err = r.state === "error";
-    const head = err ? `Couldn't update to Caezen Home ${v}. ${CZ.esc(r.message)}` : `Caezen Home ${v} is available`;
+    const head = err ? `Couldn't update to Caezen ${v}. ${CZ.esc(r.message)}` : `Caezen ${v} is available`;
     return `<div class="fmt warn" role="status">${ICON}<div class="fmt-body"><p class="fmt-head" data-upd-release>${head}</p></div>
       <div class="fmt-actions">
         <button class="btn sm" type="button" data-upd="install">${err ? "Try again" : "Update now"}</button>
@@ -79,7 +79,7 @@ const CZUpdate = (() => {
     if (kind === "n") {
       host.innerHTML = releaseBanner(status.release);
     } else if (kind === "b") {
-      host.innerHTML = commandBanner("data-upd-blocked", `An update for Caezen Home is waiting, but it can't be applied automatically: ${CZ.esc(status.reason)}${status.command ? ":" : "."}`, status.command);
+      host.innerHTML = commandBanner("data-upd-blocked", `An update for Caezen is waiting, but it can't be applied automatically: ${CZ.esc(status.reason)}${status.command ? ":" : "."}`, status.command);
     } else if (kind === "d") {
       const d = status.deps;
       host.innerHTML = commandBanner("data-upd-deps", `${CZ.esc(d.message)}${d.command ? ":" : "."}`, d.command);
@@ -88,7 +88,7 @@ const CZUpdate = (() => {
     } else if (kind === "r") {
       host.innerHTML = restartBanner(status.deps.message + ".");
     } else if (kind === "u") {
-      host.innerHTML = restartBanner("Caezen Home was updated — restart to use the new version.");
+      host.innerHTML = restartBanner("Caezen was updated — restart to use the new version.");
     } else {
       host.innerHTML = "";
     }

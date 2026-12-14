@@ -1,4 +1,4 @@
-"""Agent methods for the Caezen Home bridge, mixed into caezen_app.Api: the Agents page and each project's agents.
+"""Agent methods for the Caezen bridge, mixed into caezen_app.Api: the Agents page and each project's agents.
 
 Read-only. open_agent_file opens only a Markdown file that one of the agent folders holds; anything else gets a
 plain message, so the page never sees a raised error. Uses Api's _run, _current and _project.

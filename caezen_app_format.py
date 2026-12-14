@@ -1,4 +1,4 @@
-"""Chat-format methods for the Caezen Home bridge, mixed into caezen_app.Api: the early warning that shows when
+"""Chat-format methods for the Caezen bridge, mixed into caezen_app.Api: the early warning that shows when
 Claude Code changes its transcript files (see caezen_format). Builds its FormatCheck on first use, so tests that
 never ask for it never read the real ~/.claude."""
 import logging

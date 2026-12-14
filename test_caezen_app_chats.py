@@ -1,4 +1,4 @@
-"""Tests for the per-chat actions on the Caezen Home bridge (caezen_app_chats, mixed into caezen_app.Api).
+"""Tests for the per-chat actions on the Caezen bridge (caezen_app_chats, mixed into caezen_app.Api).
 
 The snapshot, the chat-state file, the claude runner and the terminal spawner are all fakes; no `claude`
 process is started and nothing is written outside a temp folder.

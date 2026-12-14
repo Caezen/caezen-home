@@ -1,8 +1,8 @@
-"""Per-chat app state for Caezen Home: pinned and archived chats, the rows get_data sends, and the
+"""Per-chat app state for Caezen: pinned and archived chats, the rows get_data sends, and the
 `claude stop` / `claude rm` calls.
 
 State lives in chat-state.json in the data folder, as {chat id: {"pinned", "archived", "pinned_at", "archived_at"}}.
-An entry with neither flag set and no title_override (the name Caezen Home shows, set by Rename) is dropped.
+An entry with neither flag set and no title_override (the name Caezen shows, set by Rename) is dropped.
 Nothing here imports the UI or the bridge.
 """
 import json
@@ -81,7 +81,7 @@ def clean_title(title) -> str:
 
 
 def set_title(state: dict, chat_id: str, title: str) -> dict:
-    """Sets the name Caezen Home shows for a chat. An empty name removes it, so the chat's own title shows again."""
+    """Sets the name Caezen shows for a chat. An empty name removes it, so the chat's own title shows again."""
     row = dict(state.get(chat_id, {}))
     if title:
         row["title_override"] = title

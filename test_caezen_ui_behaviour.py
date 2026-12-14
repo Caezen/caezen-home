@@ -1,4 +1,4 @@
-"""Behaviour tests for the Caezen Home page: ui/index.html is loaded in headless Chromium (preview mode, with the
+"""Behaviour tests for the Caezen page: ui/index.html is loaded in headless Chromium (preview mode, with the
 fixed fake snapshot in uitests/fixture.json) and clicked through, so bugs the static string tests miss are caught:
 a module that is undefined, a menu that closes the moment it opens, focus that goes to the wrong button.
 

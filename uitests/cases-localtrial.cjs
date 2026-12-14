@@ -114,7 +114,7 @@ const cases = [
   } },
   { name: "local ai test: a variant window can test but not change jobs", async run({ page }) {
     await toTestStep(page, { hw: "big_gpu" }, { summarise: "llama3.2:3b" });
-    await page.evaluate(() => { CZ.localai.setState({ ...CZ.localai.state(), variant_reason: "Set by the main Caezen Home window." }); CZ.localai.paint(); });  // the wizard itself only opens in the main window
+    await page.evaluate(() => { CZ.localai.setState({ ...CZ.localai.state(), variant_reason: "Set by the main Caezen window." }); CZ.localai.paint(); });  // the wizard itself only opens in the main window
     ok((await text(row(page, 0))).includes("Good"), "tested anyway");
     ok(await page.locator('[data-lai-act="job-remove"]').isDisabled(), "Remove is disabled");
     ok((await text(row(page, 0))).includes("isn't available in this window"), "says why");

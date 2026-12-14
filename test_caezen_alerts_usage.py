@@ -48,7 +48,7 @@ def test_the_usage_level_is_read_live_and_off_still_stamps_the_pulse(tmp_path):
     alerts.tick()  # the change is noticed here: 85 is below 90, so nothing to mark
     windows[0]["utilization"] = 91
     alerts.tick()
-    assert [t[0] for t in toasts.toasts] == ["Caezen Home · Usage 90%"]
+    assert [t[0] for t in toasts.toasts] == ["Caezen · Usage 90%"]
 
 
 def test_old_usage_and_git_fetch_switches_migrate_to_the_choices(tmp_path):
@@ -135,4 +135,4 @@ def test_a_usage_reset_clears_the_marked_lines(tmp_path):
     alerts.tick()
     windows[0]["utilization"] = 92
     alerts.tick()
-    assert [t[0] for t in toasts.toasts] == ["Caezen Home · Usage 90%"]
+    assert [t[0] for t in toasts.toasts] == ["Caezen · Usage 90%"]

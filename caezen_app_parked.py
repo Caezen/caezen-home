@@ -1,4 +1,4 @@
-"""Parked methods for the Caezen Home bridge, mixed into caezen_app.Api: the Parked page (read-only) and opening a note.
+"""Parked methods for the Caezen bridge, mixed into caezen_app.Api: the Parked page (read-only) and opening a note.
 
 open_parked_note opens only a park-*.md that sits in a project memory folder under ~/.claude/projects. Anything refused
 gets a plain message, so the page never sees a raised error. Uses Api's _run, _current and _home.

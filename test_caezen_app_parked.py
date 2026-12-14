@@ -1,4 +1,4 @@
-"""Tests for the parked methods on the Caezen Home bridge (caezen_app_parked, mixed into caezen_app.Api).
+"""Tests for the parked methods on the Caezen bridge (caezen_app_parked, mixed into caezen_app.Api).
 
 The home folder and the project list are temp data; os.startfile is replaced, so nothing opens. All names are invented.
 """

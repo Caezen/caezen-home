@@ -1,4 +1,4 @@
-"""Windows shell glue for Caezen Home: logging setup, the single-instance mutex, the AppUserModelID,
+"""Windows shell glue for Caezen: logging setup, the single-instance mutex, the AppUserModelID,
 the window icon and colour, and the loaded hook. Split out of caezen_app so the bridge stays small.
 
 Not covered by unit tests: the smoke run checks these (see the report in the session notes).
@@ -13,7 +13,7 @@ from caezen_data import APP_DIR, DATA_DIR
 
 LOG_PATH = DATA_DIR / "caezen_app.log"
 LOG_MAX_BYTES = 1_000_000
-WINDOW_TITLE = "Caezen Home"
+WINDOW_TITLE = "Caezen"
 MUTEX_NAME = "CaezenHomeSingleInstance"
 ERROR_ALREADY_EXISTS = 183
 DARK_BG, LIGHT_BG = "#1b1b1f", "#f7f7f8"  # the page --bg in ui/styles.css (a test keeps them equal)
@@ -41,7 +41,7 @@ def setup_logging(path: Path = LOG_PATH) -> None:
 
 
 def claim_single_instance(mutex_name: str = MUTEX_NAME) -> bool:
-    """A named mutex: False when another Caezen Home window (of the same variant) already exists."""
+    """A named mutex: False when another Caezen window (of the same variant) already exists."""
     global _mutex_handle
     if sys.platform != "win32":
         return True
@@ -62,7 +62,7 @@ def set_app_user_model_id(app_id: str = APP_USER_MODEL_ID) -> None:
 
 
 def apply_window_icon(title: str = WINDOW_TITLE, icon: Path = ICON_PATH) -> bool:
-    """Sets the title-bar and taskbar icon on the Caezen Home window (Windows only)."""
+    """Sets the title-bar and taskbar icon on the Caezen window (Windows only)."""
     if sys.platform != "win32" or not icon.exists():
         return False
     user32 = ctypes.WinDLL("user32", use_last_error=True)
@@ -92,7 +92,7 @@ def tell_move_in_progress() -> None:
     if sys.platform != "win32":
         return
     ctypes.windll.user32.MessageBoxW(
-        None, "A project move is still running. Caezen Home stays open until it finishes.", WINDOW_TITLE, 0x30)
+        None, "A project move is still running. Caezen stays open until it finishes.", WINDOW_TITLE, 0x30)
 
 
 def _on_shown(window, title: str = WINDOW_TITLE) -> None:

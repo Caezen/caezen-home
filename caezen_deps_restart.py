@@ -58,7 +58,7 @@ def run(spec: dict, wait=wait_for_exit, run_install=_run, launch=_launch, which=
     outcome = {"ok": False, "error": "", "skipped": False}
     gone = wait(spec["pid"], spec.get("timeout", 30))
     if not gone:
-        outcome.update(skipped=True, error="Caezen Home did not close in time")
+        outcome.update(skipped=True, error="Caezen did not close in time")
         log.warning("deps restart: %s; not installing", outcome["error"])
     elif not shared.acquire_lock(spec["lock"]):
         outcome.update(skipped=True, error="another install is running")
@@ -82,7 +82,7 @@ def run(spec: dict, wait=wait_for_exit, run_install=_run, launch=_launch, which=
     try:
         launch(spec["argv"], spec["cwd"])
     except OSError:
-        log.exception("deps restart: could not start Caezen Home again")
+        log.exception("deps restart: could not start Caezen again")
     return outcome
 
 

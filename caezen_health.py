@@ -1,4 +1,4 @@
-"""Project health for Caezen Home: uncommitted changes, ahead and behind the upstream, and open GitHub pull requests.
+"""Project health for Caezen: uncommitted changes, ahead and behind the upstream, and open GitHub pull requests.
 
 caezen_git says whether a folder is a repo and where its remote points; this module adds the live state. git and gh
 run through injectable which/run, with list argv and short timeouts, so tests can fake them. HealthCache answers at

@@ -1,4 +1,4 @@
-"""Tests for scripts/statusline_feed.py, the status-line command that feeds Caezen Home its usage figures.
+"""Tests for scripts/statusline_feed.py, the status-line command that feeds Caezen its usage figures.
 
 Claude Code runs it with the session as JSON on stdin. It runs as a subprocess, the way Claude Code runs it,
 with CAEZEN_HOME_DATA pointed at a temp folder, so the user's real usage feed is never touched.

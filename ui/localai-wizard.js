@@ -50,7 +50,7 @@
     const app = CZ.localai.state();
     const canInstall = d && !d.reachable && W.mode === "this" && W.engine === "ollama";
     const install = canInstall ? (app.windows
-      ? `<p class="shelp">No Ollama here yet? Caezen Home can install it with Windows' own installer (<code>winget install Ollama.Ollama</code>). It only runs if you press the button.</p>
+      ? `<p class="shelp">No Ollama here yet? Caezen can install it with Windows' own installer (<code>winget install Ollama.Ollama</code>). It only runs if you press the button.</p>
          <button class="btn sm" type="button" data-lai-act="install"${W.busy ? " disabled" : ""}>Install Ollama</button>`
       : `<p class="shelp">Download and install Ollama from ${esc(app.install_link)}, then press Check again.</p>`) : "";
     return `<div class="sradios slai-radios" role="radiogroup" aria-label="Model server">${radio("ollama", "Ollama")}${radio("openai", "OpenAI-compatible server (LM Studio, llama.cpp, vLLM)")}</div>

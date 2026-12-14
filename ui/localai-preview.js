@@ -39,7 +39,7 @@
   let job = null, seq = 0, found = null, installed = null, rule = null;
   const fw = () => rule || (opts().share || {}).firewall || "missing";
 
-  const state = () => ({ ...S, windows: opts().windows !== false, variant_reason: opts().variant ? "Set by the main Caezen Home window." : "", models: { ...S.models }, address: S.url || (S.mode === "this" ? S.default_url : "") });
+  const state = () => ({ ...S, windows: opts().windows !== false, variant_reason: opts().variant ? "Set by the main Caezen window." : "", models: { ...S.models }, address: S.url || (S.mode === "this" ? S.default_url : "") });
   const start = (kind, result, progress) => { seq += 1; job = { id: seq, kind, state: "done", progress: progress || {}, result }; return { ok: true, message: "", job: seq }; };
   const names = () => installed || opts().installed || ["qwen3:8b", "nomic-embed-text:latest"];
   const here = () => (found === null ? opts().found !== false : found);
@@ -91,15 +91,15 @@
     },
     // Sharing with other computers. CAEZEN_SNAPSHOT.local_ai.share = { firewall: "allowed"|"missing"|"unknown"|"not_managed", error: "...", addresses: [{url, label}], decline: true }.
     local_ai_share_state: () => {
-      if (opts().variant) return { ok: false, message: "Set by the main Caezen Home window." };
+      if (opts().variant) return { ok: false, message: "Set by the main Caezen window." };
       const o = opts().share || {}, on = S.share && S.mode === "this";
       return { ok: true, message: "", on, running: on && !o.error, error: on ? o.error || "" : "", port: 11435, firewall: fw(),
         addresses: !on ? [] : o.addresses || [{ url: "http://192.168.1.20:11435", label: "Home network" }, { url: "http://100.101.5.6:11435", label: "Tailscale" }] };
     },
-    local_ai_share_allow_firewall: () => (opts().variant ? { ok: false, message: "Set by the main Caezen Home window." }
+    local_ai_share_allow_firewall: () => (opts().variant ? { ok: false, message: "Set by the main Caezen window." }
       : opts().share && opts().share.decline ? start("firewall_allow", { ok: false, error: "Windows permission wasn't given, so nothing was changed.", firewall: fw() })
       : (rule = "allowed", start("firewall_allow", { ok: true, error: "", firewall: "allowed" }))),
-    local_ai_share_remove_firewall: () => (opts().variant ? { ok: false, message: "Set by the main Caezen Home window." } : (rule = "missing", start("firewall_remove", { ok: true, error: "", firewall: "missing" }))),
+    local_ai_share_remove_firewall: () => (opts().variant ? { ok: false, message: "Set by the main Caezen window." } : (rule = "missing", start("firewall_remove", { ok: true, error: "", firewall: "missing" }))),
     local_ai_hardware: (c) => {
       const remote = S.mode === "other";
       let hw, hardware = null;
@@ -138,7 +138,7 @@
     },
     local_ai_delete_model: (m) => {
       if (opts().variant) return { ok: false, message: "This window can't change settings." };
-      if (S.mode === "other") return { ok: false, message: "Delete it on that computer: Caezen Home won't remove models from another computer." };
+      if (S.mode === "other") return { ok: false, message: "Delete it on that computer: Caezen won't remove models from another computer." };
       if (TASKS.some((t) => norm(S.models[t]) === norm(m))) return { ok: false, message: "A job still uses that model. Remove it from the job first." };
       if (!names().some((n) => norm(n) === norm(m))) return { ok: false, message: "That model isn't installed on this computer." };
       installed = names().filter((n) => norm(n) !== norm(m));

@@ -1,4 +1,4 @@
-"""Tests for caezen_sync: Caezen Home's shared data copy inside a claude-memory repo.
+"""Tests for caezen_sync: Caezen's shared data copy inside a claude-memory repo.
 
 Everything runs against temp folders. Machine A and machine B have different home folders, so the
 tokenised copy must come back as the right absolute paths on the other machine.
@@ -22,7 +22,7 @@ T2 = datetime(2026, 11, 2, 9, 0, tzinfo=timezone.utc)
 def projects_for(apps: str, home: str) -> list:
     return [
         {"key": "home", "name": "Home", "path": "", "color": "#111111", "misc": True, "keywords": []},
-        {"key": "caezen-home", "name": "Caezen Home", "path": apps + r"\Caezen\CaezenHome", "color": "#222222"},
+        {"key": "caezen-home", "name": "Caezen", "path": apps + r"\Caezen\CaezenHome", "color": "#222222"},
         {"key": "dotfiles", "name": "Dotfiles", "path": home + r"\dotfiles", "color": "#333333"},
         {"key": "elsewhere", "name": "Elsewhere", "path": r"E:\Projects\Else", "color": "#444444"},
     ]

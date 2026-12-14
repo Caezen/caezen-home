@@ -1,4 +1,4 @@
-"""Project management for Caezen Home: add, edit, archive, and folder suggestions.
+"""Project management for Caezen: add, edit, archive, and folder suggestions.
 
 ProjectStore writes projects.json atomically (temp file, then os.replace). The first write of
 each session first copies the file to projects.json.bak. Rows stay as raw dicts so fields this

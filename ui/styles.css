@@ -111,7 +111,7 @@ kbd { font: 11px var(--f-mono); color: var(--ink-3); border: 1px solid var(--lin
 @keyframes upulse { 50% { box-shadow: 0 0 0 4px rgba(196, 56, 44, .4) } }
 /* Narrowing title bar: the tab strip takes what is left, so the rest gives way in this order. Ctrl K hint and
    extra model meters; scope buttons drop under the search box and the box shrinks; Week meter; Session meter
-   (the usage button stays, as a small ring); "Caezen Home" text; "New chat" icon-only; search box icon-only until focused. */
+   (the usage button stays, as a small ring); "Caezen" text; "New chat" icon-only; search box icon-only until focused. */
 @media (max-width: 1280px) {
   .search { width: 280px }
   .search kbd { display: none }

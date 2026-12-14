@@ -1,4 +1,4 @@
-/* Caezen Home "Claude Code is missing" banner: shown under the top bar when the app says claude can't be found
+/* Caezen "Claude Code is missing" banner: shown under the top bar when the app says claude can't be found
    (data.claude.found === false, rechecked on every data poll), because nothing can be opened or started without it.
    "Get Claude Code" opens the setup page (data.claude.url) in the browser; Dismiss hides it until Claude Code has been
    found and goes missing again. It goes by itself once Claude Code is installed. Follows the page data about once a

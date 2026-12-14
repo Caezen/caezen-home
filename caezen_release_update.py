@@ -1,7 +1,7 @@
-"""Finding, downloading and starting a new installer for an installed copy of Caezen Home (see caezen_install).
+"""Finding, downloading and starting a new installer for an installed copy of Caezen (see caezen_install).
 
 The contract with the installer: releases on github.com/Caezen/caezen-home are tagged v<semver> and carry the assets
-CaezenHome-Setup-<version>.exe and CaezenHome-Setup-<version>.exe.sha256 (content "<64 hex>  <file name>"). This module
+Caezen-Setup-<version>.exe and Caezen-Setup-<version>.exe.sha256 (content "<64 hex>  <file name>"). This module
 does the work that has no window or settings in it, so it can be tested with a fake `opener` (no network):
 
   check(current, prerelease, opener)       -> {"state": uptodate|available|failed, "message", "release"}
@@ -61,7 +61,7 @@ class Release(NamedTuple):
 
 
 def user_agent(current: str) -> str:
-    return f"CaezenHome/{current}"
+    return f"Caezen/{current}"
 
 
 def trusted_host(url: str, final: bool = False) -> bool:
@@ -121,7 +121,7 @@ def release_from(data) -> "Release | None":
         version = parse_version(tag)
     except ValueError:
         return None
-    name = f"CaezenHome-Setup-{tag[1:]}.exe"
+    name = f"Caezen-Setup-{tag[1:]}.exe"
     assets = {a.get("name"): a for a in data.get("assets") or [] if isinstance(a, dict)}
     exe, sha = assets.get(name), assets.get(name + ".sha256")
     page = data.get("html_url")

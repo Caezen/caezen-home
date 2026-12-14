@@ -1,4 +1,4 @@
-"""Tree rules for Caezen Home projects: parents, cycles, subtrees and the rolled-up numbers.
+"""Tree rules for Caezen projects: parents, cycles, subtrees and the rolled-up numbers.
 
 A project's parent is another project's key; no parent means top level. Misc is top level and
 has no children. A project with no folder path is a group: it organises sub-projects and has no

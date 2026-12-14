@@ -1,4 +1,4 @@
-"""Git and link methods for the Caezen Home bridge, mixed into caezen_app.Api.
+"""Git and link methods for the Caezen bridge, mixed into caezen_app.Api.
 
 They use Api's _guarded, _project, _git and _browser, so the behaviour is the same as when they
 lived in Api itself.

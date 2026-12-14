@@ -1,4 +1,4 @@
-"""Needs-you and usage alerts for Caezen Home: which background chats need the user, and when a usage bar crosses the chosen lines (the usage_alerts setting).
+"""Needs-you and usage alerts for Caezen: which background chats need the user, and when a usage bar crosses the chosen lines (the usage_alerts setting).
 
 Watcher, NeedsBoard, UsageWatch and the settings functions are pure. Alerts, at the bottom, wires them to the
 live loader (`claude agents --json --all`), the usage reading and the toast, and runs the 30 s poll.
@@ -262,7 +262,7 @@ class Alerts:
             if not settings[switch]:
                 continue
             verb = {"needs_input": "needs you", "finished": "finished", "failed": "failed"}[event.kind]
-            self._notify(f"Caezen Home · {titles[event.sid]} {verb}", "")
+            self._notify(f"Caezen · {titles[event.sid]} {verb}", "")
 
     def _tick_usage(self) -> None:
         windows = self._usage_windows()
@@ -279,7 +279,7 @@ class Alerts:
         if not events or not levels:
             return
         for event in events:
-            self._notify(f"Caezen Home · Usage {event.threshold}%",
+            self._notify(f"Caezen · Usage {event.threshold}%",
                          f"{event.label} is at {round(event.utilization)}%")
 
     def needs(self) -> list:

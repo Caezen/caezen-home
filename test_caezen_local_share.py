@@ -234,7 +234,7 @@ def test_a_port_in_use_is_reported_plainly(up):
         s = share.Sharer(host="127.0.0.1", port=blocker.getsockname()[1], attempts=2, delay=0.05)
         status = s.start(LocalConfig(mode="this", url=up.url))
         assert not status["running"]
-        assert status["error"] == f"Port {blocker.getsockname()[1]} is already in use — is another copy of Caezen Home running?"
+        assert status["error"] == f"Port {blocker.getsockname()[1]} is already in use — is another copy of Caezen running?"
     finally:
         blocker.close()
 

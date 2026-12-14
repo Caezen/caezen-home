@@ -105,7 +105,7 @@ def test_add_puts_the_new_item_after_the_open_ones_before_done_ones():
     assert [i["title"] for i in got] == ["Send the invoice export to Acme", "Check the VAT column", "Ring Acme about the layout", "Rework the login page"]
     added = got[2]
     assert re.fullmatch(r"t[0-9a-z]{5}", new_id) and added["id"] == new_id
-    assert (added["added"], added["from"], added["waiting"], added["next"], added["parked"]) == (TODAY, "Caezen Home", "Alex - reply", "chase on Friday", False)
+    assert (added["added"], added["from"], added["waiting"], added["next"], added["parked"]) == (TODAY, "Caezen", "Alex - reply", "chase on Friday", False)
 
 
 def test_add_to_a_file_with_only_done_items_goes_before_them():
@@ -134,7 +134,7 @@ def test_add_keeps_crlf_and_the_tab_indent():
 
     out = doc.render()
     assert "\r\n" in out and not re.search(r"(?<!\r)\n", out)
-    assert re.search(r"- \[ \] Another\r\n\tid: t[0-9a-z]{5}\r\n\tadded: 2026-12-02\r\n\tfrom: Caezen Home\r\n", out)
+    assert re.search(r"- \[ \] Another\r\n\tid: t[0-9a-z]{5}\r\n\tadded: 2026-12-02\r\n\tfrom: Caezen\r\n", out)
 
 
 def test_add_refuses_an_empty_title():

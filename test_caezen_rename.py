@@ -1,4 +1,4 @@
-"""Rename chats: the name Caezen Home shows, kept as title_override in chat-state.json.
+"""Rename chats: the name Caezen shows, kept as title_override in chat-state.json.
 
 Covers the state rules, the rows the page gets, the bridge action and the tab title. Claude's own list keeps its name:
 `claude --help` has no rename command, so nothing here edits Claude's files.

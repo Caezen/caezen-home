@@ -21,7 +21,7 @@ def test_no_flag_and_no_env_is_the_main_window():
     assert not v.is_variant
     assert v.mutex_name == "CaezenHomeSingleInstance"
     assert v.app_user_model_id == "Caezen.Home"
-    assert v.title == "Caezen Home"
+    assert v.title == "Caezen"
 
 
 def test_the_flag_takes_a_separate_value_or_an_equals_sign():
@@ -45,8 +45,8 @@ def test_a_variant_has_its_own_mutex_app_id_and_title():
     assert v.is_variant
     assert v.mutex_name == "CaezenHomeSingleInstance-newlook"
     assert v.app_user_model_id == "Caezen.Home.newlook"
-    assert v.title == "Caezen Home (new look)"
-    assert Variant("lab").title == "Caezen Home (lab)"
+    assert v.title == "Caezen (new look)"
+    assert Variant("lab").title == "Caezen (lab)"
 
 
 @pytest.mark.parametrize("argv", [["--variant"], ["--variant="], ["--variant", "../x"], ["--variant", "New Look"],

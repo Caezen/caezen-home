@@ -1,4 +1,4 @@
-"""Smoke mode for the real Caezen Home window: `python caezen_app.py --variant smoke --smoke-report <file>`.
+"""Smoke mode for the real Caezen window: `python caezen_app.py --variant smoke --smoke-report <file>`.
 
 Once the page has loaded it calls a few bridge methods from inside the page, checks the DOM drew and that no script
 error was caught, writes a JSON report and closes the window. A timer guarantees the process ends even if the page

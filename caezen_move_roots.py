@@ -1,7 +1,7 @@
 """Every location a project move reads or writes, as one injectable object, plus the real defaults.
 
 Tests build a MoveRoots over temp folders. Nothing in the move code reads Path.home() or the real folders
-directly, so a test run can never touch the real Claude, terminal or Caezen Home data.
+directly, so a test run can never touch the real Claude, terminal or Caezen data.
 """
 import json
 import os
@@ -21,7 +21,7 @@ WT_SETTINGS = "Microsoft.WindowsTerminal_8wekyb3d8bbwe"
 
 @dataclass
 class MoveRoots:
-    projects_file: Path        # Caezen Home projects.json
+    projects_file: Path        # Caezen projects.json
     apps_root: Path            # the Projects folder: default place for folders and groups
     claude_projects: Path      # ~/.claude/projects: chat history by encoded folder
     memory_projects: Path      # claude-memory projects.json: memory links by project name

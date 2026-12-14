@@ -1,7 +1,7 @@
-"""Claude Code status-line command: saves the plan usage limits for Caezen Home, then prints one short status bar.
+"""Claude Code status-line command: saves the plan usage limits for Caezen, then prints one short status bar.
 
 Claude Code runs it with the session as JSON on stdin each time it refreshes the status line. When the session
-carries rate limits, the fields Caezen Home reads are written to usage-feed.json in the Caezen Home data folder,
+carries rate limits, the fields Caezen reads are written to usage-feed.json in the Caezen data folder,
 atomically. Nothing else is written, and the input is never echoed. Stdlib only and always exits 0.
 """
 import datetime

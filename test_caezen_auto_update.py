@@ -36,7 +36,7 @@ def test_the_setting_is_a_machine_only_bool_that_defaults_on():
     e = cs.entry("auto_update")
     assert (e["type"], e["default"], e["variants"], e["section"]) == ("bool", True, False, "General")
     assert e["label"] == "Update automatically from GitHub"
-    assert e["help"] == ("Checks every 15 minutes and pulls new versions of Caezen Home when it's safe. "
+    assert e["help"] == ("Checks every 15 minutes and pulls new versions of Caezen when it's safe. "
                          "You still choose when to restart.")
     assert cs.DEFAULT_SETTINGS["auto_update"] is True
     assert cs.check("auto_update", "no") != "" and cs.check("auto_update", False) == ""

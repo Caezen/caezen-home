@@ -142,7 +142,7 @@ def display_url(url: str) -> str:
 def problem(config: LocalConfig, resolve=socket.getaddrinfo) -> str:
     """Why the local model cannot be used with this config, or "" when it can be tried."""
     if config.mode == "off":
-        return "Local AI is switched off in Caezen Home settings."
+        return "Local AI is switched off in Caezen settings."
     if not config.base_url:
         return "No address for the other computer has been set."
     ok, reason = check_address(config.base_url, resolve)

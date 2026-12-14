@@ -32,7 +32,7 @@ def make_api(tmp_path, runner, projects):
     )
 
 
-def project(tmp_path, name="Caezen Home", key="caezen-home"):
+def project(tmp_path, name="Caezen", key="caezen-home"):
     folder = tmp_path / name
     folder.mkdir(exist_ok=True)
     return Project(key=key, name=name, path=str(folder), color="#123456")
@@ -42,8 +42,8 @@ def project(tmp_path, name="Caezen Home", key="caezen-home"):
 
 
 def test_the_title_is_the_project_and_the_first_six_words():
-    assert task_title("Caezen Home", "Fix the build failing on CI please now") == \
-        "Caezen Home: Fix the build failing on CI"
+    assert task_title("Caezen", "Fix the build failing on CI please now") == \
+        "Caezen: Fix the build failing on CI"
 
 
 def test_a_short_task_keeps_all_its_words_and_whitespace_is_collapsed_in_the_title():
@@ -71,7 +71,7 @@ def test_a_task_starts_claude_in_the_project_folder_with_the_argv_list(tmp_path)
 
     assert result["ok"] is True
     argv, kwargs = runner.calls[0]
-    assert argv == [CLAUDE, "--bg", "-n", "Caezen Home: Fix the build failing on CI",
+    assert argv == [CLAUDE, "--bg", "-n", "Caezen: Fix the build failing on CI",
                     "Fix the build failing on CI please now"]
     assert kwargs["cwd"] == p.path
     assert "shell" not in kwargs or kwargs["shell"] is False
@@ -84,7 +84,7 @@ def test_the_toast_says_where_the_task_will_show_and_the_data_is_sent_back(tmp_p
 
     result = api.quick_task(p.key, "Tidy the readme")
 
-    assert result["message"] == "Started “Caezen Home: Tidy the readme” — it'll show here and in Claude's ← list"
+    assert result["message"] == "Started “Caezen: Tidy the readme” — it'll show here and in Claude's ← list"
     assert "projects" in result["data"]
 
 
@@ -97,7 +97,7 @@ def test_quotes_and_newlines_reach_claude_as_they_were_typed(tmp_path):
     api.quick_task(p.key, task)
 
     assert runner.calls[0][0][-1] == 'Rename "old" to new\n  and check $HOME & `x`'
-    assert runner.calls[0][0][3] == 'Caezen Home: Rename "old" to new and check'
+    assert runner.calls[0][0][3] == 'Caezen: Rename "old" to new and check'
 
 
 def test_an_empty_task_starts_nothing(tmp_path):

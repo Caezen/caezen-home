@@ -1,4 +1,4 @@
-/* Caezen Home live data: keeps the page current while the app is open. A chat started from New chat has no transcript
+/* Caezen live data: keeps the page current while the app is open. A chat started from New chat has no transcript
    until its first message, and a chat started outside the app never announces itself, so the page asks the app to rescan
    (Api.poll_data) every 30 s, when the window gets focus or shows again, and every 10 s while a new chat's tab waits for its
    first message (not for more than 5 minutes). Nothing polls while the window is hidden. The page is redrawn only when the chats, projects or live states changed, and only when that would not disturb anyone: not under

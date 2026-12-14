@@ -1,4 +1,4 @@
-"""Health through the Caezen Home bridge: get_data's health field, refresh starting it over, and the fetch setting.
+"""Health through the Caezen bridge: get_data's health field, refresh starting it over, and the fetch setting.
 
 Git and gh are fakes from test_caezen_health; only the repo folder answers as a repo, as in test_caezen_app_git.
 """

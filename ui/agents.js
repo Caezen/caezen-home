@@ -1,5 +1,5 @@
 /* Agents: the Agents page (rail) and a project's Agents tab. Lists Claude Code's agent files, opens one to read it, and
-   adds, edits and deletes the ones Caezen Home may write: global agents and each project's own. Plugin agents are
+   adds, edits and deletes the ones Caezen may write: global agents and each project's own. Plugin agents are
    read-only. The app does the writing through window.pywebview.api; the preview uses sample agents and cannot save.
    Prompt bodies are shown as escaped text, never as HTML. The rung labels and tool list are in agent-form.js. */
 (() => {

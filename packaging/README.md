@@ -1,7 +1,7 @@
 # Windows installer
 
-`CaezenHome-Setup-<version>.exe` installs Caezen Home for the current user (no admin) into
-`%LOCALAPPDATA%\Programs\Caezen Home`:
+`Caezen-Setup-<version>.exe` installs Caezen for the current user (no admin) into
+`%LOCALAPPDATA%\Programs\Caezen`:
 
 ```
 python\            a relocatable CPython 3.13 with the packages from requirements.txt
@@ -13,7 +13,7 @@ The uninstaller removes the install folder only; your data in `%USERPROFILE%\.cl
 
 ## Files
 
-- `build.ps1` builds `dist\Caezen Home\` (needs PowerShell 7, git, uv) and checks that the bundle imports.
+- `build.ps1` builds `dist\Caezen\` (needs PowerShell 7, git, uv) and checks that the bundle imports.
 - `caezen-home.iss` is the Inno Setup 6 script. The `AppId` GUID in it must never change.
 - `bump_requirements.py` and `uv-requirements.lock` support the refresh workflow and the pinned, hashed uv install.
 - `requirements.lock` is `requirements.txt` with every dependency pinned and hashed; the build installs from it
@@ -27,7 +27,7 @@ The uninstaller removes the install folder only; your data in `%USERPROFILE%\.cl
 
 ```powershell
 pwsh packaging/build.ps1 -Version 1.0.0 -OutDir dist
-iscc /DAppVersion=1.0.0 "/DSourceDir=$PWD\dist\Caezen Home" "/DOutputDir=$PWD\dist" packaging\caezen-home.iss
+iscc /DAppVersion=1.0.0 "/DSourceDir=$PWD\dist\Caezen" "/DOutputDir=$PWD\dist" packaging\caezen-home.iss
 ```
 
 ## Refreshing the lock file
@@ -60,7 +60,7 @@ Instead:
 the new version when it finishes. `/LAUNCHAFTER` is ours and only acts in a silent install (an interactive one has
 the finish-page tick box); without it a silent install does not launch the app. Setup waits up to 30 s for the old
 window to release its single-instance mutex, then stops any process running from `python\` (the uninstaller does the same) (Claude Code's
-`local-llm` MCP server also uses that Python). The install folder must be named `Caezen Home`, even with `/DIR`.
+`local-llm` MCP server also uses that Python). The install folder must be named `Caezen`, even with `/DIR`.
 
 ## The workflow (`.github/workflows/release.yml`)
 

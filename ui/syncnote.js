@@ -1,4 +1,4 @@
-/* Caezen Home live sync note: shows what the app's background sync check found. A conflict (projects changed on the other
+/* Caezen live sync note: shows what the app's background sync check found. A conflict (projects changed on the other
    computer while this one has unsaved changes too) is a banner under the top bar that stays until it is settled, with
    "Use <machine>'s version" and "Keep this laptop's". An import that just happened is a short toast, "Updated with changes
    from <machine>", and the data is reloaded. Polls window.pywebview.api.sync_status() every 15 s and on window focus.

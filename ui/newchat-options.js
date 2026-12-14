@@ -1,4 +1,4 @@
-/* Caezen Home: the Model / Effort / Mode selects in the New chat dialog (newchat.js). Their choices, labels and current
+/* Caezen: the Model / Effort / Mode selects in the New chat dialog (newchat.js). Their choices, labels and current
    values come from the Settings page data (the registry in caezen_settings.py), so there is no second list here: a
    choice added to the registry shows up in the dialog too. Each select starts on the current setting. The only text
    kept here is the short inline note for the two choices that need one. */

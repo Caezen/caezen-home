@@ -1,4 +1,4 @@
-# Caezen Home CI: the full pytest suite (1100+ tests) plus the headless-browser UI tests, on a Windows runner.
+# Caezen CI: the full pytest suite (1100+ tests) plus the headless-browser UI tests, on a Windows runner.
 #  - The UI tests (uitests/run.cjs, wrapped by test_caezen_ui_behaviour.py) need Node and a global Playwright with
 #    Chromium. CAEZEN_UI_TESTS_REQUIRED=1 makes them fail instead of skip when any of that is missing.
 #  - Line endings: autocrlf is turned off before checkout so files are byte-for-byte what is in git (LF). Several
@@ -28,7 +28,7 @@ jobs:
     env:
       PLAYWRIGHT_VERSION: "1.62.1"
       CAEZEN_UI_TESTS_REQUIRED: "1"
-      # Opens the real Caezen Home window (off-screen, throwaway data) once per run: test_caezen_smoke_window.py
+      # Opens the real Caezen window (off-screen, throwaway data) once per run: test_caezen_smoke_window.py
       CAEZEN_SMOKE: "1"
       CAEZEN_SMOKE_TIMEOUT: "120"  # hosted runners cold-start WebView2 slowly
       PYTHONUTF8: "1"

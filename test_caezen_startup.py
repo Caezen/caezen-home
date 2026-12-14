@@ -7,7 +7,7 @@ import pytest
 
 from caezen_app import Api
 from caezen_data import Snapshot
-from caezen_startup import LNK_NAME, Startup, StartupError
+from caezen_startup import LNK_NAME, OLD_LNK_NAME, Startup, StartupError, default_paths
 
 pytestmark = pytest.mark.skipif(sys.platform != "win32", reason="shortcuts are Windows .lnk files")
 
@@ -44,7 +44,7 @@ def paths(short_tmp):
     menu = short_tmp / "Programs"
     menu.mkdir()
     lnk = _make_lnk(menu / LNK_NAME, short_tmp / "caezen.exe", "--tray", short_tmp, f"{short_tmp / 'caezen.ico'},0",
-                    "Caezen Home")
+                    "Caezen")
     startup_dir = short_tmp / "Startup"
     return Startup(startup_dir, lnk), startup_dir, lnk
 
@@ -100,6 +100,52 @@ def test_a_session_with_no_startup_folder_cannot_change_it(short_tmp):
     assert startup.enabled() is False
     with pytest.raises(StartupError):
         startup.enable()
+
+
+def _old_shortcut(startup_dir, menu_lnk, same_program=True):
+    startup_dir.mkdir(exist_ok=True)
+    source = _fields(menu_lnk)
+    target = source["target"] if same_program else source["target"] + ".other"
+    return _make_lnk(startup_dir / OLD_LNK_NAME, target, source["args"], source["workdir"], f"{target},0")
+
+
+def test_the_new_shortcut_is_named_caezen():
+    assert LNK_NAME == "Caezen.lnk" and OLD_LNK_NAME == "Caezen Home.lnk"
+
+
+def test_enabling_removes_a_stale_old_named_shortcut_that_points_at_this_app(paths):
+    startup, startup_dir, lnk = paths
+    old = _old_shortcut(startup_dir, lnk)
+    assert startup.enabled() is True  # the old one still starts the app at sign-in
+    startup.enable()
+    assert not old.exists() and (startup_dir / LNK_NAME).is_file()
+
+
+def test_enabling_leaves_an_old_named_shortcut_for_a_different_program_alone(paths):
+    startup, startup_dir, lnk = paths
+    other = _old_shortcut(startup_dir, lnk, same_program=False)
+    assert startup.enabled() is False
+    startup.enable()
+    assert other.is_file() and (startup_dir / LNK_NAME).is_file()
+
+
+def test_disabling_removes_both_names_when_the_old_one_is_ours(paths):
+    startup, startup_dir, lnk = paths
+    startup.enable()
+    old = _old_shortcut(startup_dir, lnk)
+    startup.disable()
+    assert not old.exists() and not (startup_dir / LNK_NAME).exists() and startup.enabled() is False
+
+
+def test_default_paths_fall_back_to_an_old_named_start_menu_shortcut(short_tmp, monkeypatch):
+    monkeypatch.setenv("APPDATA", str(short_tmp))
+    programs = short_tmp / "Microsoft" / "Windows" / "Start Menu" / "Programs"
+    programs.mkdir(parents=True)
+    assert default_paths()[1] == programs / LNK_NAME  # neither exists: the new name
+    old = _make_lnk(programs / OLD_LNK_NAME, short_tmp / "caezen.exe", icon=",0")
+    assert default_paths()[1] == old
+    _make_lnk(programs / LNK_NAME, short_tmp / "caezen.exe", icon=",0")
+    assert default_paths()[1] == programs / LNK_NAME
 
 
 def _api(tmp, startup):

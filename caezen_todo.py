@@ -1,4 +1,4 @@
-"""The project to-do list for Caezen Home: parse, show and change todo.md, the file the /todo skill and the app share.
+"""The project to-do list for Caezen: parse, show and change todo.md, the file the /todo skill and the app share.
 Pure text in, text out; caezen_todo_store does the reading and writing of the file.
 
 The file is Claude's memory note format (frontmatter, then items). An item is "- [ ] Title" (open) or "- [x] Title"
@@ -23,7 +23,7 @@ ID_CHARS = "0123456789abcdefghijklmnopqrstuvwxyz"
 HEAD = re.compile(r"^-[ \t]+\[([ xX])\](?:[ \t]+(.*?))?[ \t]*$")
 ATTR = re.compile(r"^([ \t]+)([A-Za-z_][A-Za-z0-9_-]*)[ \t]*:[ \t]*(.*?)[ \t]*$")
 INDENT = "  "
-FROM_APP = "Caezen Home"
+FROM_APP = "Caezen"
 DESCRIPTION = "This project's to-do list (open, parked and done items). Read it when starting work here; change it with /todo."
 
 

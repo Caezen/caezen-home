@@ -1,4 +1,4 @@
-"""Start-up for the Caezen Home window: picks the variant, claims its single-instance mutex, shares the data with the
+"""Start-up for the Caezen window: picks the variant, claims its single-instance mutex, shares the data with the
 claude-memory copy (main window only), then opens the window. `python caezen_app.py [--variant <name>]` runs main().
 
 A variant runs beside the main window on the same data folder. It keeps out of what would clash: no claude-memory
@@ -47,14 +47,14 @@ def main(argv: list = None) -> int:
     try:
         variant = parse_variant(sys.argv[1:] if argv is None else argv, os.environ)
     except VariantError as exc:
-        print(f"Caezen Home: {exc}", file=sys.stderr)
+        print(f"Caezen: {exc}", file=sys.stderr)
         return 2
     setup_logging(DATA_DIR / f"caezen_app-{variant.name}.log" if variant.is_variant else LOG_PATH)
     try:
         smoke = parse_smoke(sys.argv[1:] if argv is None else argv, os.environ, variant.name)  # smoke run: check, close
     except SmokeError as exc:
         log.error("%s", exc)
-        print(f"Caezen Home: {exc}", file=sys.stderr)
+        print(f"Caezen: {exc}", file=sys.stderr)
         return 2
     if not claim_single_instance(variant.mutex_name):
         log.info("%s is already running; exiting", variant.title)
@@ -64,9 +64,9 @@ def main(argv: list = None) -> int:
         log.info("%s: the claude-memory data sync is left to the main window", variant.title)
     else:
         try:
-            log.info("Caezen Home data sync: %s", sync.reconcile())  # newer copy wins; before anything reads the data
+            log.info("Caezen data sync: %s", sync.reconcile())  # newer copy wins; before anything reads the data
         except Exception:
-            log.exception("Caezen Home data sync failed; using the local data")
+            log.exception("Caezen data sync failed; using the local data")
     set_app_user_model_id(variant.app_user_model_id)
     import webview  # imported here so the unit tests never load the GUI stack
 

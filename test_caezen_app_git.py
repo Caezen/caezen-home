@@ -1,4 +1,4 @@
-"""Tests for the Git parts of the Caezen Home bridge: get_data's git field, project_git, open_url, refresh.
+"""Tests for the Git parts of the Caezen bridge: get_data's git field, project_git, open_url, refresh.
 
 Git is faked with the same FakeProcess as test_caezen_git, answering only for the project folder,
 and the browser is a list.

@@ -1,4 +1,4 @@
-"""Project management methods for the Caezen Home bridge, mixed into caezen_app.Api.
+"""Project management methods for the Caezen bridge, mixed into caezen_app.Api.
 
 Add, edit, archive, folder choice and folder suggestions. Each change returns the ok/message
 envelope and fresh data, so the page never needs a second call. Uses Api's _guarded, _lock,
@@ -69,7 +69,7 @@ class ProjectActions:
         return self._moving
 
     def interrupted_moves(self) -> dict:
-        """Moves that were still running when Caezen Home last stopped, for the warning banner."""
+        """Moves that were still running when Caezen last stopped, for the warning banner."""
         return {"ok": True, "message": "", "data": interrupted_moves(self._move_roots().backup_root)}
 
     def dismiss_interrupted_move(self, folder: str) -> dict:

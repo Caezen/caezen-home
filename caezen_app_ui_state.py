@@ -1,4 +1,4 @@
-"""UI state methods for the Caezen Home bridge, mixed into caezen_app.Api: folded rail projects and the usage meter
+"""UI state methods for the Caezen bridge, mixed into caezen_app.Api: folded rail projects and the usage meter
 style, kept in ui-state.json (see caezen_ui_state). The page loads them at start and writes through on every change.
 """
 import logging
@@ -21,5 +21,5 @@ class UiStateActions:
             log.warning("could not save ui-state: %s", exc)
             return {"ok": False, "message": "Couldn't save that just now."}
         if not saved:
-            return {"ok": False, "message": "That isn't something Caezen Home remembers."}
+            return {"ok": False, "message": "That isn't something Caezen remembers."}
         return {"ok": True, "message": ""}

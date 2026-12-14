@@ -1,4 +1,4 @@
-/* Caezen Home "no Projects folder" banner: shown once under the top bar when the app says no Projects folder is chosen
+/* Caezen "no Projects folder" banner: shown once under the top bar when the app says no Projects folder is chosen
    (data.folder_known === false: no Projects folder setting and no %USERPROFILE%\Projects), because folder suggestions and
    project sharing stay off until one is. "Set Projects folder" opens Settings at Projects & Git; Dismiss hides it for good
    (kept in ui-state.json as folder_banner_off). It goes by itself once a folder is chosen, and is not shown on the Settings page

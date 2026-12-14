@@ -1,4 +1,4 @@
-"""Quick task methods for the Caezen Home bridge, mixed into caezen_app.Api: `claude --bg` in a project's folder.
+"""Quick task methods for the Caezen bridge, mixed into caezen_app.Api: `claude --bg` in a project's folder.
 
 The start is the same `run_claude` call the chat actions use, with the project folder as its working directory.
 Every refusal is a dict with ok False and no data, so the page only refreshes after a session has started.

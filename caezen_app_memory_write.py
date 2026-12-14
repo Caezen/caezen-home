@@ -1,4 +1,4 @@
-"""Memory note methods for the Caezen Home bridge, mixed into caezen_app.Api: add, edit and delete a note in a
+"""Memory note methods for the Caezen bridge, mixed into caezen_app.Api: add, edit and delete a note in a
 project's memory folder. The folder is the one the Memory tab shows (with the same fallback for Misc); a project
 with no memory folder yet gets a plain one. Refusals come back as ok: false with the reason.
 

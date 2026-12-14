@@ -1,4 +1,4 @@
-"""Caezen Home opens with the projects in Custom order (the user's own arrangement), whatever was picked last time."""
+"""Caezen opens with the projects in Custom order (the user's own arrangement), whatever was picked last time."""
 import re
 from pathlib import Path
 

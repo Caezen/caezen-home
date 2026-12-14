@@ -1,4 +1,4 @@
-"""Usage methods for the Caezen Home bridge, mixed into caezen_app.Api: the banner's limits and the model mix.
+"""Usage methods for the Caezen bridge, mixed into caezen_app.Api: the banner's limits and the model mix.
 
 usage() only reads the last reading, so the page never waits on the network. The background poll (_start_usage_polling)
 and the Refresh button (usage_refresh) are what call the endpoint. model_mix scans the transcripts when asked; the

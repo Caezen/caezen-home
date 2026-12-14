@@ -4,9 +4,9 @@
   then uninstalls and checks the data folder survived.
 
 .NOTES
-  This installs for real (per-user, into %LOCALAPPDATA%\Programs\Caezen Home), starts and kills processes from the
+  This installs for real (per-user, into %LOCALAPPDATA%\Programs\Caezen), starts and kills processes from the
   install folder, and writes a sentinel file into the REAL %USERPROFILE%\.claude\caezen. It is meant for a disposable CI
-  runner. Do not run it on a machine that has Caezen Home installed.
+  runner. Do not run it on a machine that has Caezen installed.
   The smoke run uses the "smoke" variant with throwaway profile and data folders, so it never touches real data.
 #>
 param(
@@ -74,7 +74,7 @@ function Test-AppMutexHeld {
 }
 
 $Installer = (Resolve-Path $Installer).Path
-$install = Join-Path $env:LOCALAPPDATA 'Programs\Caezen Home'
+$install = Join-Path $env:LOCALAPPDATA 'Programs\Caezen'
 $work = Join-Path $env:RUNNER_TEMP 'caezen-install-test'
 if (-not $env:RUNNER_TEMP) { $work = Join-Path $env:TEMP 'caezen-install-test' }
 if (Test-Path $work) { Remove-Item -Recurse -Force $work }
@@ -102,7 +102,7 @@ Assert-That ($info.version -eq $Version) "INSTALLED.json version is $Version (fo
 Assert-That ($info.commit -match '^[0-9a-f]{40}$') 'INSTALLED.json has a commit sha'
 Assert-That (-not (Test-Path (Join-Path $app 'test_caezen_app.py'))) 'tests are not shipped'
 
-$lnk = Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs\Caezen Home.lnk'
+$lnk = Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs\Caezen.lnk'
 Assert-That (Test-Path $lnk) 'Start Menu shortcut exists'
 $target = (New-Object -ComObject WScript.Shell).CreateShortcut($lnk)
 Assert-That ($target.TargetPath -eq (Join-Path $install 'python\pythonw.exe')) 'shortcut starts pythonw.exe from the install'

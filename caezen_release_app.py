@@ -1,4 +1,4 @@
-"""Release-update methods for the Caezen Home bridge, mixed in through caezen_app_update.UpdateActions: an installed copy
+"""Release-update methods for the Caezen bridge, mixed in through caezen_app_update.UpdateActions: an installed copy
 (caezen_install) looks on GitHub for a newer release, tells the page through update_status()["release"], and on a click
 downloads, verifies and starts the installer. The pure parts are in caezen_release_update.
 
@@ -160,7 +160,7 @@ class ReleaseActions:
             log.exception("update: crashed")
             self._release_failed("Something went wrong while updating.")
             return
-        log.info("update: installer started; closing Caezen Home")
+        log.info("update: installer started; closing Caezen")
         with self._release_lock:
             self._release_state, self._release_percent = "starting", 100
         threading.Timer(CLOSE_AFTER_SECONDS, close).start()

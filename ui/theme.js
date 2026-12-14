@@ -1,4 +1,4 @@
-/* Caezen Home theme: Match Windows (no attribute, styles.css follows prefers-color-scheme), Light or Dark
+/* Caezen theme: Match Windows (no attribute, styles.css follows prefers-color-scheme), Light or Dark
    (data-theme on <html>). Loaded in <head>, so the first paint is already right. At load the choice comes from the
    ?theme= the app puts on the page address (WebView2 keeps no storage between runs), then from a localStorage hint;
    prefs.js applies the saved setting once the app answers, and the Settings page applies it live. */

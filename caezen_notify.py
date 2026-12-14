@@ -1,4 +1,4 @@
-"""Windows toast notifications for Caezen Home, through the pinned winotify package.
+"""Windows toast notifications for Caezen, through the pinned winotify package.
 
 winotify is imported on first use, so the unit tests and a machine without it still load this module.
 A toast that cannot be shown is logged and reported as False; it never stops the app.
@@ -7,7 +7,7 @@ import logging
 from pathlib import Path
 
 log = logging.getLogger("caezen_notify")
-APP_ID = "Caezen Home"
+APP_ID = "Caezen"
 
 
 class ToastNotifier:

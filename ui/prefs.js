@@ -1,4 +1,4 @@
-/* Caezen Home preferences that must survive a restart. WebView2 forgets localStorage between runs, so the app keeps
+/* Caezen preferences that must survive a restart. WebView2 forgets localStorage between runs, so the app keeps
    them: the theme in its settings (Api.alert_settings), the folded rail projects and the usage meter style in
    ui-state.json (Api.ui_state / set_ui_state, see caezen_ui_state.py). This file loads them once at start (ready()),
    applies the theme, and writes changes through (per key: coalesced, in order, flushed on pagehide). In a browser preview the snapshot stands in for the app

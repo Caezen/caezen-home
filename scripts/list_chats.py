@@ -1,4 +1,4 @@
-"""List Claude Code chats for the Caezen Home pane.
+"""List Claude Code chats for the Caezen pane.
 
 Usage: python -I list_chats.py <projects dir> <cache file>
 Prints a JSON array, newest first: {id, title, mtime, msgs, cwd}. mtime is the timestamp of the transcript's

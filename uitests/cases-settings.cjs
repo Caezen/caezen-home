@@ -48,11 +48,11 @@ const cases = [
     await page.waitForSelector(".settings-page .err");
     ok((await page.$eval(".settings-page .err", (e) => e.textContent)).includes("No preview data"), "message");
   } },
-  { name: "settings: When Caezen Home starts is a labelled three-way choice, Reopen my chats by default, keyboard selectable", async run({ page }) {
+  { name: "settings: When Caezen starts is a labelled three-way choice, Reopen my chats by default, keyboard selectable", async run({ page }) {
     await page.click("#gear");
     await page.waitForSelector(".settings-page fieldset.schoice");
-    const group = page.locator("fieldset.schoice", { hasText: "When Caezen Home starts" });
-    ok((await group.locator("legend").textContent()).trim() === "When Caezen Home starts", "legend");
+    const group = page.locator("fieldset.schoice", { hasText: "When Caezen starts" });
+    ok((await group.locator("legend").textContent()).trim() === "When Caezen starts", "legend");
     same(await group.locator("label").allTextContents().then((a) => a.map((t) => t.trim())), ["Reopen my chats", "Ask me first", "Don't reopen"], "options");
     same(await group.locator("input:checked").evaluateAll((e) => e.map((x) => x.value)), ["auto"], "default");
     await page.locator('input[name="set-reopen_mode"][value="auto"]').focus();
@@ -66,7 +66,7 @@ const cases = [
     await page.reload();
     await page.click("#gear");
     await page.waitForSelector(".settings-page fieldset.schoice");
-    same(await page.locator("fieldset.schoice", { hasText: "When Caezen Home starts" }).locator("input:checked").evaluateAll((e) => e.map((x) => x.value)), ["ask"], "selected mode");
+    same(await page.locator("fieldset.schoice", { hasText: "When Caezen starts" }).locator("input:checked").evaluateAll((e) => e.map((x) => x.value)), ["ask"], "selected mode");
   } },
   { name: "settings: the gear opens the Settings page with its sections listed, focus on the heading, and the gear toggles back", async run({ page }) {
     await page.click("#rail .ritem >> nth=1");
@@ -108,7 +108,7 @@ const cases = [
   } },
   { name: "settings: the app's name shows once (in the window title, not again in the top bar) and the CZ mark sits beside the version in About", async run({ page }) {
     same(await page.locator("header.bar .chip").count(), 0, "no second name in the top bar");
-    same(await page.title(), "Caezen Home", "the window title carries the name");
+    same(await page.title(), "Caezen", "the window title carries the name");
     await page.click("#gear");
     await page.click('[data-sset-nav="about"]');
     const mark = page.locator("#set-sec-about img.sabout-mark");

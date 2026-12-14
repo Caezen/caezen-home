@@ -1,4 +1,4 @@
-"""Agent write methods for the Caezen Home bridge, mixed into caezen_app.Api: add, edit and delete an agent file and
+"""Agent write methods for the Caezen bridge, mixed into caezen_app.Api: add, edit and delete an agent file and
 its tier role. Only the global agents folder and each project's .claude/agents folder can be written; a plugin's
 agents are read-only. The file work is in caezen_agent_write.
 

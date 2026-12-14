@@ -1,4 +1,4 @@
-"""Tests for the to-do methods on the Caezen Home bridge (caezen_app_todo), the parked to-do items on the Parked page
+"""Tests for the to-do methods on the Caezen bridge (caezen_app_todo), the parked to-do items on the Parked page
 (caezen_todo_parked), the Memory tab leaving todo.md out, and the backups folder for to-do lists being pruned.
 The home folder and the project list are temp data. All names are invented."""
 import json
@@ -88,7 +88,7 @@ def test_add_creates_the_file_the_folder_and_the_index(world):
     r = _api(tmp, home, projects).todo_add("acme", "  Call   Acme ")
 
     assert r["ok"] and [i["title"] for i in r["items"]] == ["Call Acme"]
-    assert r["items"][0]["from"] == "Caezen Home" and r["items"][0]["added"] == "2026-12-02"
+    assert r["items"][0]["from"] == "Caezen" and r["items"][0]["added"] == "2026-12-02"
     assert "- [todo](todo.md)" in (mem / "MEMORY.md").read_text("utf-8")
 
 

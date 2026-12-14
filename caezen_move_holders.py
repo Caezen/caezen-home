@@ -2,7 +2,7 @@
 
 Windows only and best effort: find_holders never raises and gives up after a few seconds. The looking is done in a
 child process (python caezen_move_holders.py <folder>, printing JSON), so a hung handle, a leaked handle or a ctypes
-crash cannot touch Caezen Home. Two looks are combined. Restart Manager names programs with files open under the
+crash cannot touch Caezen. Two looks are combined. Restart Manager names programs with files open under the
 folder (editors, Word, OneDrive uploads). A scan of every handle the current user's programs hold finds the ones
 Restart Manager cannot: a program whose working directory is the folder holds a directory handle, not an open file.
 """

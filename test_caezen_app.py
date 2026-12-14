@@ -1,4 +1,4 @@
-"""Tests for the Caezen Home desktop bridge (caezen_app.Api).
+"""Tests for the Caezen desktop bridge (caezen_app.Api).
 
 No real processes or windows: the process spawner, loaders and clock are injected, and the
 chat folders are real temp directories so the folder checks behave as in the app.

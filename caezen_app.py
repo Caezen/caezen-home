@@ -1,4 +1,4 @@
-"""Caezen Home desktop window: a pywebview shell around ui/index.html.
+"""Caezen desktop window: a pywebview shell around ui/index.html.
 
 `Api` is the bridge the page calls as window.pywebview.api. Every method returns JSON-ready
 data and never raises into JS. Data comes from caezen_data; actions start Windows Terminal
@@ -314,7 +314,7 @@ class Api(GitActions, HealthActions, SearchActions, StartupActions, MemoryWriteA
                 with self._lock:  # the Api lock before the sync's own, as in the timer
                     self._sync.export()  # every successful action may have saved one of the shared files
             except Exception:
-                log.exception("could not share Caezen Home data")
+                log.exception("could not share Caezen data")
         return result
 
     def _run(self, action, *args) -> dict:

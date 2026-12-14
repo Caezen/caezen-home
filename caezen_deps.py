@@ -41,7 +41,7 @@ INSTALL_TIMEOUT = 10 * 60
 GRACE_SECONDS = 15  # a closing window lets a running install finish this long before killing it
 REQUIREMENTS = Path(__file__).resolve().with_name("requirements.txt")
 BUSY_MESSAGE = "Installing packages…"
-CLOSE_FIRST = "Close Caezen Home (and Claude Code chats, which can hold the local AI's files) first, then run this"
+CLOSE_FIRST = "Close Caezen (and Claude Code chats, which can hold the local AI's files) first, then run this"
 _LOCK = threading.Lock()  # one install at a time inside this process
 _CURRENT = {"proc": None}  # the install's process while one runs, so closing the window can kill it
 _LINE = re.compile(r"^([A-Za-z0-9][A-Za-z0-9._-]*)\s*(\[[^\]]*\])?\s*(.*)$")
@@ -200,7 +200,7 @@ def ensure(req_path=REQUIREMENTS, python=None, version_of=importlib.metadata.ver
             return said("ok")
         if not in_venv():
             log.warning("deps: %s need installing but this isn't a virtual environment", _names(todo))
-            return said("manual", todo, f"{_names(todo)} must be installed, but Caezen Home isn't running in a virtual "
+            return said("manual", todo, f"{_names(todo)} must be installed, but Caezen isn't running in a virtual "
                         "environment so it left them alone; run this", command_text(venv_python(), req_path, which))
         busy = _in_use([p["name"] for p in todo], sys.modules if modules is None else modules, dists)
         if busy:
@@ -215,7 +215,7 @@ def ensure(req_path=REQUIREMENTS, python=None, version_of=importlib.metadata.ver
                             f"{last.get('error') or 'no reason given'})", by_hand())
             what = ", ".join(f"{p['name']} {p['pinned']}" if p["pinned"] else p["name"] for p in held)
             log.info("deps: %s in use, so installing on restart", what)
-            return said("restart", todo, f"Restart Caezen Home to install {what}", restart=True)
+            return said("restart", todo, f"Restart Caezen to install {what}", restart=True)
         with _LOCK:
             todo = check(req_path, version_of)  # a thread ahead of us may have just done it
             if not todo:

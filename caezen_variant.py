@@ -1,4 +1,4 @@
-"""Which Caezen Home window this is. The main window is the default. A variant runs beside it, for example the
+"""Which Caezen window this is. The main window is the default. A variant runs beside it, for example the
 new-look build started with `--variant newlook`: it gets its own single-instance mutex, AppUserModelID and window
 title, so both windows can be open at once. The flag wins over the CAEZEN_HOME_VARIANT environment variable.
 
@@ -9,10 +9,10 @@ from dataclasses import dataclass
 
 BASE_APP_ID = "Caezen.Home"
 BASE_MUTEX = "CaezenHomeSingleInstance"
-BASE_TITLE = "Caezen Home"
+BASE_TITLE = "Caezen"
 ENV_NAME = "CAEZEN_HOME_VARIANT"
 FLAG = "--variant"
-TITLES = {"newlook": "Caezen Home (new look)"}
+TITLES = {"newlook": "Caezen (new look)"}
 NAME_RE = re.compile(r"^[a-z][a-z0-9-]{0,23}$")  # a name goes into a mutex name and an AppUserModelID
 
 

@@ -1,4 +1,4 @@
-"""The outside programs Caezen Home can use, and what to do when one is missing.
+"""The outside programs Caezen can use, and what to do when one is missing.
 
 Claude Code is required: without it there is nothing to open, so the page says so (claude_status, on every data poll) and
 every action that would start it refuses with the same plain message (CLAUDE_NEEDED). Windows Terminal (wt.exe) and

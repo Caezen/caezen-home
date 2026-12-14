@@ -173,4 +173,4 @@ def test_a_task_gets_the_launch_flags_before_the_task_and_nothing_for_claude_or_
         api = make_task_api(tmp_path, runner, [p])
         api._alert_settings = lambda values=values: values
         api.quick_task(p.key, "Tidy the readme")
-        assert runner.calls[0][0] == [TASK_CLAUDE, "--bg", "-n", "Caezen Home: Tidy the readme", *extra, "Tidy the readme"]
+        assert runner.calls[0][0] == [TASK_CLAUDE, "--bg", "-n", "Caezen: Tidy the readme", *extra, "Tidy the readme"]

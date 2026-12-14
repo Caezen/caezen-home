@@ -138,7 +138,7 @@
 
   function interruptedText(m) {
     const steps = (m.steps || []).map((s) => s.detail).filter(Boolean);
-    return `Caezen Home stopped part-way through ${m.gather ? "gathering the sub-project folders of" : "moving"} ${nameOf(m.key)}, and nothing was put back automatically. ` +
+    return `Caezen stopped part-way through ${m.gather ? "gathering the sub-project folders of" : "moving"} ${nameOf(m.key)}, and nothing was put back automatically. ` +
       `Your originals are in ${m.folder}. Open manifest.json there: it lists each step in order` +
       (steps.length ? ` (${steps.join("; ")})` : "") +
       `. Check the folders it names, move any that were moved back by hand, then press Dismiss.`;

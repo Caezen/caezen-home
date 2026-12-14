@@ -27,7 +27,7 @@
       const title = String(id || "").replace(/\s+/g, " ").trim();
       if (!title) return fail("Type what needs doing first.");
       list.splice(list.filter((i) => !i.done).length, 0, { id: `t${(++seq).toString(36).padStart(5, "0")}`, title, done: false, parked: false,
-        waiting: "", next: "", note: "", from: "Caezen Home", added: new Date().toISOString().slice(0, 10), done_on: "", readonly: false, problem: "" });
+        waiting: "", next: "", note: "", from: "Caezen", added: new Date().toISOString().slice(0, 10), done_on: "", readonly: false, problem: "" });
     } else if (name !== "get_todo") {
       const it = find();
       if (!it) return { ...fail("That to-do changed elsewhere, so the list was reloaded.") };

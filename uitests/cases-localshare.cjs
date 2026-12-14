@@ -59,7 +59,7 @@ const cases = [
     ok((await text(page, ".slai-addrs")).includes("<b>Home</b> network"), "label shown as typed");
   } },
   { name: "local ai share: a failure to start is shown with the firewall step, and a declined Windows prompt is a plain message", async run({ page }) {
-    await openThis(page, { firewall: "missing", decline: true, error: "Port 11435 is already in use — is another copy of Caezen Home running?" });
+    await openThis(page, { firewall: "missing", decline: true, error: "Port 11435 is already in use — is another copy of Caezen running?" });
     await page.check("#lai-share");
     await page.waitForSelector("#lai-share-status");
     ok((await text(page, "#lai-share-status")).includes("Not running. Port 11435 is already in use"), "error shown");

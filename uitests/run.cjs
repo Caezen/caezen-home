@@ -1,4 +1,4 @@
-/* Runs Caezen Home's UI behaviour cases in a headless browser. Driven by test_caezen_ui_behaviour.py.
+/* Runs Caezen's UI behaviour cases in a headless browser. Driven by test_caezen_ui_behaviour.py.
    Serves ../ui on 127.0.0.1 (random port), sets window.CAEZEN_SNAPSHOT to fixture.json before the page's scripts
    (the page's "preview mode"), and runs every case in cases.cjs on a fresh browser context. A console error or an
    uncaught page error fails the case, as does a case over 20 s. One line per case; exit 0 only when none fail and at
