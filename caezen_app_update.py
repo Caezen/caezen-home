@@ -30,6 +30,7 @@ import time
 from pathlib import Path
 
 import caezen_install
+from caezen_release_app import ReleaseActions
 from caezen_app_alerts import SETTINGS_FILE
 from caezen_data import APP_DIR
 from caezen_deps import cancel_install
@@ -92,7 +93,7 @@ def helper_command(pid: int, cwd: str, argv: list, python: str = None, timeout: 
     return [python or sys.executable, "-c", HELPER, str(pid), cwd, json.dumps(argv), str(timeout)]
 
 
-class UpdateActions:
+class UpdateActions(ReleaseActions):
     def _update_lock_(self) -> threading.Lock:
         if getattr(self, "_update_lock", None) is None:
             self._update_lock = threading.Lock()
@@ -135,10 +136,10 @@ class UpdateActions:
                 return {"updated": seen != self._update_start, "from": self._update_start, "to": seen,
                         "blocked": bool(self._update_blocked), "reason": self._update_blocked,
                         "command": self._update_command, "deps": self._deps_result,
-                        "installing": self._deps_installing}
+                        "installing": self._deps_installing, "release": self.release_status()}
         except Exception:
             log.exception("update check failed")
-            return {"updated": False, "from": "", "to": "", "blocked": False, "reason": "", "command": "", "deps": None, "installing": False}
+            return {"updated": False, "from": "", "to": "", "blocked": False, "reason": "", "command": "", "deps": None, "installing": False, "release": None}
 
     def _auto_update_setting(self):
         """The saved auto_update setting, read strictly from settings.json: True (also with no file yet: a fresh install),
@@ -267,6 +268,8 @@ class UpdateActions:
 
     def update_check_now(self) -> dict:
         """The Settings button: one check right away, whatever the setting says. {ok, state, message} with the sentence to show."""
+        if caezen_install.updates_from_installer():
+            return self._release_check_now()  # an installed copy looks for a new release, not for new code
         r = self._run_update_check(manual=True)
         text = r["message"]
         if r["state"] == "blocked":

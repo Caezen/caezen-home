@@ -5,7 +5,10 @@
    reason changes). In the preview it shows nothing unless window.CAEZEN_SNAPSHOT.update is set, e.g.
    {updated: true, from: "a", to: "b"} or {blocked: true, reason: "..."}. status.deps is the package install's outcome
    ({state: installed|restart|failed|manual, packages, message, command}): restart reuses the restart banner, failed and
-   manual show the message with the command and Copy, installed shows nothing. */
+   manual show the message with the command and Copy, installed shows nothing. status.release is an installed copy's new
+   release ({version, html_url, state: available|downloading|starting|error, percent, message}): "Caezen Home 1.1.0 is
+   available" with Update now / Later / What's new, then the download's progress, or a plain error with Try again and
+   Download manually. Later hides it for that version until the app starts again. */
 const CZUpdate = (() => {
   const $ = (id) => document.getElementById(id);
   const isApp = () => !!(window.pywebview && window.pywebview.api);
@@ -13,6 +16,7 @@ const CZUpdate = (() => {
   let status = null;
   let later = null;     // the "to" version Later was pressed for
   let dismissed = null; // the can't-apply reason Dismiss was pressed for
+  let laterRelease = null; // the release version Later was pressed for
   let painted = "";
   let fastPoll = 0;     // the quick re-check while packages are being installed
 
@@ -33,12 +37,31 @@ const CZUpdate = (() => {
       <div class="fmt-body"><p class="fmt-head" ${headAttr}>${text}</p>${cmdLine(cmd)}</div>
       <div class="fmt-actions"><button class="btn sm ghost" type="button" data-upd="dismiss">Dismiss</button></div></div>`;
 
+  const releaseLink = (r, text, act) => `<button class="btn sm ghost" type="button" data-upd="${act}" data-url="${CZ.esc(r.html_url)}">${text}</button>`;
+  function releaseBanner(r) {
+    const v = CZ.esc(r.version);
+    if (r.state === "downloading") return `<div class="fmt warn" role="status">${ICON}<div class="fmt-body"><p class="fmt-head" data-upd-release>Downloading Caezen Home ${v}… ${Number(r.percent) || 0}%</p></div></div>`;
+    if (r.state === "starting") return `<div class="fmt warn" role="status">${ICON}<div class="fmt-body"><p class="fmt-head" data-upd-release>Installing Caezen Home ${v}… it will reopen by itself.</p></div></div>`;
+    const err = r.state === "error";
+    const head = err ? `Couldn't update to Caezen Home ${v}. ${CZ.esc(r.message)}` : `Caezen Home ${v} is available`;
+    return `<div class="fmt warn" role="status">${ICON}<div class="fmt-body"><p class="fmt-head" data-upd-release>${head}</p></div>
+      <div class="fmt-actions">
+        <button class="btn sm" type="button" data-upd="install">${err ? "Try again" : "Update now"}</button>
+        ${releaseLink(r, err ? "Download manually" : "What's new", "whatsnew")}
+        <button class="btn sm ghost" type="button" data-upd="later">Later</button>
+      </div></div>`;
+  }
+
   // Which banner, most urgent first: the code was updated; packages were changed under the running app; an update can't
   // be applied; packages couldn't be installed (deps.state failed or manual). "installed" is quiet: log only.
   function pick() {
     if (!status) return { sig: "" };
     const deps = status.deps || null;
     if (status.installing) return { sig: "i", kind: "i" };  // never offer Restart while packages are being installed
+    const rel = status.release;
+    if (rel && (rel.state === "downloading" || rel.state === "starting" || rel.version !== laterRelease)) {
+      return { sig: ["n", rel.version, rel.state, rel.percent, rel.message].join("|"), kind: "n" };
+    }
     if (status.updated && status.to !== later) return { sig: "u:" + String(status.to), kind: "u" };
     if (deps && deps.state === "restart" && deps.message !== later) return { sig: "r:" + deps.message, kind: "r" };
     if (status.blocked && status.reason && status.reason !== dismissed) return { sig: "b:" + status.reason, kind: "b" };
@@ -53,7 +76,9 @@ const CZUpdate = (() => {
     if (sig === painted) return;
     painted = sig;
     host.hidden = !sig;
-    if (kind === "b") {
+    if (kind === "n") {
+      host.innerHTML = releaseBanner(status.release);
+    } else if (kind === "b") {
       host.innerHTML = commandBanner("data-upd-blocked", `An update for Caezen Home is waiting, but it can't be applied automatically: ${CZ.esc(status.reason)}${status.command ? ":" : "."}`, status.command);
     } else if (kind === "d") {
       const d = status.deps;
@@ -73,7 +98,8 @@ const CZUpdate = (() => {
     try { status = await fetchStatus(); } catch (e) { return; }
     paint();
     clearTimeout(fastPoll);
-    if (status && status.installing) fastPoll = setTimeout(refresh, 3000);  // Restart comes back as soon as the install ends
+    if (status && status.release && status.release.state === "downloading") fastPoll = setTimeout(refresh, 700);  // the % moves
+    else if (status && status.installing) fastPoll = setTimeout(refresh, 3000);  // Restart comes back as soon as the install ends
   }
 
   async function restart() {
@@ -93,10 +119,23 @@ const CZUpdate = (() => {
     catch (e) { say("Couldn't copy the command"); }
   }
 
+  async function installRelease(btn) {
+    btn.disabled = true;
+    let r = null;
+    try { r = isApp() ? await window.pywebview.api.release_install() : null; } catch (e) { r = null; }
+    if (!(r && r.ok)) { btn.disabled = false; if (window.CZ && CZ.toast) CZ.toast((r && r.message) || "Couldn't start the update."); return; }
+    refresh();
+    clearTimeout(fastPoll);
+    fastPoll = setTimeout(function again() { refresh().then(() => { if (status && status.release && status.release.state === "downloading") fastPoll = setTimeout(again, 700); }); }, 500);
+  }
+
   function onClick(ev) {
     const b = ev.target.closest("[data-upd]");
     if (!b) return;
     const kind = pick().kind;
+    if (b.dataset.upd === "install") { installRelease(b); return; }
+    if (b.dataset.upd === "whatsnew") { CZ.run(CZ.api.openUrl(b.dataset.url)); return; }
+    if (b.dataset.upd === "later" && kind === "n") { laterRelease = status.release.version; paint(); return; }
     if (b.dataset.upd === "later") { later = kind === "r" ? status.deps.message : status && status.to; paint(); }
     else if (b.dataset.upd === "copy") copyCommand();
     else if (b.dataset.upd === "dismiss") { dismissed = kind === "d" ? status.deps.message : status && status.reason; paint(); }

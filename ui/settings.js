@@ -60,7 +60,7 @@
   }
   const rowAttrs = (e, text) => `class="srow" data-setting-row="${esc(e.key)}" data-text="${esc(text)}"${matches(text) ? "" : " hidden"}`;
 
-  // Under the Update automatically row: one check right now, with its outcome on the line beside it.
+  // Under the update row (Update automatically; Check for new versions when installed): one check right now, with its outcome on the line beside it.
   const updateNow = () => `<p class="shelp supdnow"><button class="btn sm" type="button" data-sset-update>Check for updates now</button> <span class="supd" role="status" aria-live="polite"></span></p>`;
 
   async function checkUpdate(btn) {
@@ -79,7 +79,7 @@
   function switchRow(e) {
     const attr = e.type === "startup" ? "data-setting-startup" : `data-setting="${esc(e.key)}"`;
     return `<div ${rowAttrs(e, textOf(e.label, e.help))}>
-      <div class="stext"><label for="set-${esc(e.key)}">${esc(e.label)}</label>${describe(e, e.key === "auto_update" && !e.no_check ? updateNow() : "")}</div>
+      <div class="stext"><label for="set-${esc(e.key)}">${esc(e.label)}</label>${describe(e, e.key === "auto_update" ? updateNow() : "")}</div>
       <input class="sw" type="checkbox" role="switch" id="set-${esc(e.key)}" ${attr} aria-describedby="${describedBy(e)}"${e.value ? " checked" : ""}${e.disabled_reason ? " disabled" : ""}>
     </div>`;
   }
@@ -113,7 +113,7 @@
     };
     const open = (act, text) => `<button class="btn sm" type="button" data-sset-open="${act}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-external"/></svg>${text}</button>`;
     const mark = `<img class="sabout-mark" src="caezen-mark.png" alt="" width="40" height="40">`;  // the app icon, from make_icon.py
-    return row("version", "Caezen Home", a.version ? `Version ${a.version}` : "Version unknown", "", mark) +
+    return row("version", "Caezen Home", a.version ? `Version ${a.version}${a.channel ? ` (${a.channel} channel)` : ""}` : "Version unknown", "", mark) +
       (a.variant ? row("variant", "Window", `Variant: ${a.variant}`) : "") +
       row("data", "Data folder", a.data_dir || "", open("folder", "Open folder")) +
       row("log", "Log file", a.log_file || "", open("log", "Open log"));

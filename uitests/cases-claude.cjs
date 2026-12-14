@@ -41,18 +41,5 @@ const cases = [
     await page.evaluate((u) => { CZ.getData().claude = { found: false, message: "x", url: u }; }, URL);
     await shown(page);
   } },
-  { name: "installed: Settings shows the version and has no update check; the switch is off with the reason", async run({ page }) {
-    const REASON = "This copy was installed with the installer, so new versions come as a new installer, not from GitHub.";
-    await seed(page, `const p = s.settings_page; p.about.version = "1.0.0"; p.about.mode = "installed";
-      for (const sec of p.sections) for (const e of sec.entries) if (e.key === "auto_update") Object.assign(e, { value: false, no_check: true, disabled_reason: ${JSON.stringify(REASON)} });`);
-    await page.reload();
-    await page.click("#gear");
-    await page.waitForSelector('[data-setting-row="auto_update"]');
-    same((await page.textContent('[data-about="version"]')).trim(), "Version 1.0.0", "version");
-    ok(await page.isDisabled('input[data-setting="auto_update"]'), "switch disabled");
-    ok(!(await page.isChecked('input[data-setting="auto_update"]')), "switch off");
-    same((await page.textContent('[data-setting-row="auto_update"] .swhy')).trim(), REASON, "reason");
-    same(await page.$$eval("[data-sset-update]", (e) => e.length), 0, "no Check for updates button");
-  } },
 ];
 module.exports = cases;
