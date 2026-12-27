@@ -14,6 +14,7 @@ from typing import Callable
 
 from caezen_data import CLAUDE_PROJECTS, DATA_DIR, PROJECTS_FILE, claude_command
 from caezen_move_paths import rename_path
+from caezen_path import child_env
 from caezen_projects import CLAUDE_CONFIG, GIT_QUIET, memory_apps_override, projects_folder
 
 WT_SETTINGS = "Microsoft.WindowsTerminal_8wekyb3d8bbwe"
@@ -42,7 +43,7 @@ class MoveRoots:
 def claude_agent_rows() -> list:
     done = subprocess.run([claude_command(), "agents", "--json"], capture_output=True, text=True,
                           encoding="utf-8", errors="replace", timeout=30, check=False,
-                          stdin=subprocess.DEVNULL, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+                          stdin=subprocess.DEVNULL, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0), env=child_env())
     if done.returncode != 0:
         raise RuntimeError("claude agents --json failed")
     rows = json.loads(done.stdout)

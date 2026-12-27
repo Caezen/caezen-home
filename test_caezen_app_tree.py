@@ -59,7 +59,7 @@ class Tree:
             snapshot_loader=lambda: Snapshot(chats=list(chats), live={}, errors=[]),
             projects_loader=lambda: load_projects(self.path),
             assign_path=tmp / "assign.json",
-            spawn=lambda argv, cwd=None: self.spawned.append(argv),
+            spawn=lambda argv, cwd=None, **kw: self.spawned.append(argv),
             now_ms=lambda: NOW,
             store=ProjectStore(self.path),
             apps_root=apps,

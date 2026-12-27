@@ -5,6 +5,11 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- Chats, and the window Restart opens, now get the PATH as Windows has it, so a tool installed while Caezen is running
+  is found without quitting the app.
+
 ## [1.0.0] - 2026-12-14
 
 The first public release, for Windows 10 and 11 (64-bit).

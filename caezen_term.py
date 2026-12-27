@@ -6,12 +6,12 @@ asyncio loops). A bounded replay buffer lets a tab that connects late see what w
 """
 import codecs
 import logging
-import os
 import threading
 import time
 import uuid
 from collections import deque
 
+from caezen_path import child_env
 from caezen_procs import descendants, parent_map
 
 TERM_ENV = {"TERM": "xterm-256color", "COLORTERM": "truecolor"}
@@ -111,14 +111,15 @@ class Session:
 class TermManager:
     def __init__(self, spawner=default_spawner, env: dict = None):
         self._spawner = spawner
-        self._env = env if env is not None else {**os.environ, **TERM_ENV}
+        self._env = env  # None: built at each start, so a tab sees the PATH as it is now
         self._sessions = {}
         self._lock = threading.Lock()
         self._tree_warned = False  # relink logs a failed process-tree lookup once, not on every poll
 
     def start(self, kind: str, title: str, argv: list, cwd: str, attached: bool = False, ident: str = "", name: str = "",
               options: dict = None, chat_id: str = "") -> Session:
-        proc = self._spawner(argv, cwd=cwd, env=self._env, dimensions=DEFAULT_SIZE)
+        env = self._env if self._env is not None else {**child_env(), **TERM_ENV}
+        proc = self._spawner(argv, cwd=cwd, env=env, dimensions=DEFAULT_SIZE)
         session = Session(uuid.uuid4().hex[:12], title, kind, proc, attached, ident, name, options, chat_id)
         with self._lock:
             self._sessions[session.id] = session

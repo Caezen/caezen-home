@@ -91,7 +91,7 @@ def make_trust_api(tmp_path, chats=(), config=None):
         snapshot_loader=lambda: Snapshot(chats=list(chats), live={}, jobs={}, errors=[]),
         projects_loader=lambda: [],
         store=ProjectStore(tmp_path / "projects.json", claude_config=config),
-        spawn=lambda argv, cwd=None: spawned.append((argv, cwd)),
+        spawn=lambda argv, cwd=None, **kw: spawned.append((argv, cwd)),
         home_dir=tmp_path / "home",
         now_ms=lambda: 1_800_000_000_000,
     )

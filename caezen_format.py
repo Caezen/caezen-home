@@ -20,6 +20,8 @@ import threading
 import time
 from pathlib import Path
 
+from caezen_path import child_env
+
 HEAD_BYTES = 256 * 1024  # the first prompt, cwd and session id are at the start of a transcript
 TAIL_BYTES = 64 * 1024  # titles and the last timestamp are near the end
 RECENT_DAYS = 7
@@ -288,7 +290,8 @@ class FormatCheck:
                     return self._version
                 try:
                     proc = self._run([self._claude, "--version"], capture_output=True, text=True, encoding="utf-8",
-                                     errors="replace", timeout=10, stdin=subprocess.DEVNULL, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+                                     errors="replace", timeout=10, stdin=subprocess.DEVNULL,
+                                     creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0), env=child_env())
                     found = VERSION_RE.search(proc.stdout or "") if proc.returncode == 0 else None
                     if found:
                         self._version = found.group(0)
