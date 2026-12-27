@@ -63,7 +63,7 @@ def status_info(config: cfg.LocalConfig = None, client=None, data_dir=None) -> d
     info["reachable"] = True
     info["models_installed"] = names
     info["model_sizes"] = sizes or {}
-    for task, entry in info["chosen"].items():
+    for _task, entry in info["chosen"].items():
         entry["installed"] = installed(entry["model"], names)
     info["usable"] = any(e["installed"] for e in info["chosen"].values())
     if not info["usable"]:

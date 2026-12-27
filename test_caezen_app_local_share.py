@@ -157,8 +157,8 @@ def test_allowing_the_firewall_runs_netsh_elevated_with_fixed_arguments(api):
     api._lshare_elevate = elevate
     assert api.local_ai_share_allow_firewall()["ok"]
     assert finish(api)["result"] == {"ok": True, "error": "", "firewall": "allowed"}
-    assert seen == [f'advfirewall firewall add rule name="Caezen Home - Local AI sharing" dir=in action=allow protocol=TCP localport=11435 '
-                    f'remoteip=localsubnet,100.64.0.0/10 profile=any']
+    assert seen == ['advfirewall firewall add rule name="Caezen Home - Local AI sharing" dir=in action=allow protocol=TCP localport=11435 '
+                    'remoteip=localsubnet,100.64.0.0/10 profile=any']
 
 
 def test_removing_the_rule_deletes_it_by_name(api):

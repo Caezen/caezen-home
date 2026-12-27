@@ -9,7 +9,7 @@ from pathlib import Path
 
 from caezen_data import Project
 from caezen_term import TermManager
-from test_caezen_app import NOW, Harness
+from test_caezen_app import Harness
 
 CLAUDE = "C:\\bin\\claude.exe"
 EOF_MARK = object()
@@ -169,7 +169,7 @@ def test_input_and_resize_are_routed_to_that_session_only(tmp_path):
     spawner = FakeSpawner()
     manager = TermManager(spawner=spawner)
     a = manager.start(kind="chat", title="a", argv=[CLAUDE], cwd=str(tmp_path))
-    b = manager.start(kind="chat", title="b", argv=[CLAUDE], cwd=str(tmp_path))
+    manager.start(kind="chat", title="b", argv=[CLAUDE], cwd=str(tmp_path))
 
     assert manager.write(a.id, "ls\r") is True
     assert manager.resize(a.id, rows=30, cols=100) is True
@@ -393,7 +393,7 @@ def test_term_open_new_starts_claude_under_a_session_id_and_reports_it(tmp_path)
     h, spawner, _ = make_api(tmp_path)
     first = h.api.term_open("new", "alphaapp", "Tidy")
     second = h.api.term_open("new", "alphaapp")
-    for result, proc in zip((first, second), spawner.procs):
+    for result, proc in zip((first, second), spawner.procs, strict=False):
         assert str(uuid.UUID(result["chat_id"])) == result["chat_id"]  # a valid UUID, which claude requires
         assert [a for a in proc.argv if a.startswith("--session-id")] == [f"--session-id={result['chat_id']}"]  # one item
     assert first["chat_id"] != second["chat_id"]

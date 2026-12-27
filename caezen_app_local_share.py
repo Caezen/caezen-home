@@ -15,7 +15,6 @@ import threading
 from ctypes import wintypes
 
 import caezen_data
-import caezen_local_config as cfg
 import caezen_local_manage as manage
 import caezen_local_share as share
 from caezen_local_engine import EngineError

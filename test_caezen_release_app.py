@@ -1,6 +1,5 @@
 """Tests for the bridge side of release updates (caezen_release_app): only in installed mode, the schedule, the manual
 check, Update now, Later's source of truth, and how a failure is shown. Fake HTTP and fake processes throughout."""
-import json
 import threading
 import time
 

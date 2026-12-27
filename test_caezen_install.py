@@ -6,7 +6,6 @@ import threading
 
 import pytest
 
-import caezen_app_update
 import caezen_install as ci
 from caezen_install import install_info, install_mode, parse_version
 from test_caezen_auto_update import make

@@ -61,7 +61,7 @@ def _run(node: str, env: dict, timeout: int = 180):
     proc = subprocess.Popen([node, str(RUNNER)], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env=env, cwd=HERE, **kwargs)
     try:
         out, _ = proc.communicate(timeout=timeout)
-    except subprocess.TimeoutExpired:
+    except subprocess.TimeoutExpired as exc:
         if sys.platform == "win32":
             killed = subprocess.run(["taskkill", "/T", "/F", "/PID", str(proc.pid)], capture_output=True)
             if killed.returncode != 0:
@@ -73,7 +73,7 @@ def _run(node: str, env: dict, timeout: int = 180):
             except OSError:
                 proc.kill()
         out, _ = proc.communicate()
-        raise subprocess.TimeoutExpired(proc.args, timeout, output=out)
+        raise subprocess.TimeoutExpired(proc.args, timeout, output=out) from exc
     return proc.returncode, _text(out)
 
 

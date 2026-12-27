@@ -11,7 +11,7 @@ from pathlib import Path
 from caezen_data import APP_DIR, DATA_DIR
 import caezen_install
 import caezen_settings
-from caezen_settings import LOCAL_AI_TEXT, SYNC_PAUSED_NOTE, VARIANT_REASON, entry, check, claude_labels, clean_folder, page_layout
+from caezen_settings import LOCAL_AI_TEXT, SYNC_PAUSED_NOTE, VARIANT_REASON, entry, check, claude_labels, clean_folder, page_layout  # noqa: F401  (VARIANT_REASON re-exported)
 from caezen_win import LOG_PATH
 
 log = logging.getLogger("caezen_app")

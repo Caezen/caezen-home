@@ -1,0 +1,11 @@
+target-version = "py313"
+
+[lint]
+# Real-bug rules only (pyflakes, syntax errors, bugbear); no style rules and no formatter.
+select = ["F", "E9", "B"]
+
+[lint.per-file-ignores]
+# F811: these import a pytest fixture from another test module, and each test's parameter of the same name "redefines" it.
+"test_caezen_app_local_ai_hw.py" = ["F811"]
+"test_caezen_local_testall.py" = ["F811"]
+"test_caezen_newfolder.py" = ["F811"]

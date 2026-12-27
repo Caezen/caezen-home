@@ -119,7 +119,7 @@ def labels_reply(label_for):
     def reply(system, user, json_mode):
         items = [l.split(". ", 1)[1] for l in user.splitlines() if l[:1].isdigit()]
         nums = [int(l.split(". ", 1)[0]) for l in user.splitlines() if l[:1].isdigit()]
-        return json.dumps({"answers": {str(n): label_for(i) for n, i in zip(nums, items)}})
+        return json.dumps({"answers": {str(n): label_for(i) for n, i in zip(nums, items, strict=False)}})
     return reply
 
 

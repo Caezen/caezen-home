@@ -1,7 +1,6 @@
 """A scan that half-failed must not blank the page: load_chats returns [] when its helper times out or prints bad JSON, and
 load_live returns {} when `claude agents` fails. The poll (and F5) keep what they had for the failed half. The subprocesses
 are started without a console window, because the app runs under pythonw and a poll would flash one every time."""
-import json
 import subprocess
 import threading
 

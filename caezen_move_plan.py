@@ -187,7 +187,7 @@ def _check_folders(plan: Plan, byk: dict, roots) -> None:
         if os.path.lexists(long_path(new)):
             plan.blockers.append(f"A folder already exists at {new}, so nothing was moved")
     moving = {key for key, _, _ in plan.updates}
-    for key, _, new in plan.updates:
+    for _key, _, new in plan.updates:
         for other in byk.values():
             if other["key"] not in moving and _path(other) and norm_key(_path(other)) == norm_key(new):
                 plan.blockers.append(f"That folder already belongs to {_name(other)}.")
@@ -237,7 +237,7 @@ def _steps(plan: Plan, byk: dict, roots) -> None:
         target = _name(byk[plan.new_parent]) if plan.new_parent else ""
         detail = f"Put {_name(row)} inside {target}" if target else f"Move {_name(row)} to the top level"
         plan.steps.append(_step("tree", _parent(row), plan.new_parent, detail))
-    for key, new in plan.creates:
+    for _key, new in plan.creates:
         plan.steps.append(_step("create_folder", "", new, f"Create group folder {new}"))
     for old, new in plan.renames:
         plan.steps.append(_step("move_folder", old, new, f"Move folder {old} → {new}"))

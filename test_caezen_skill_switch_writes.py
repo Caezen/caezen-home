@@ -253,7 +253,7 @@ def test_the_note_lists_two_names_and_a_count_and_skips_archived_projects(tmp_pa
     folders = [tmp_path / n for n in "abcde"]
     for f in folders:
         _enabled(f, False, {"tools@synced": False})
-    projects = [_proj(n.upper(), f, archived=n == "e") for n, f in zip("abcde", folders)]
+    projects = [_proj(n.upper(), f, archived=n == "e") for n, f in zip("abcde", folders, strict=False)]
 
     assert plugin_note("tools@synced", True, projects) == "Off in A, B and 2 more"
 

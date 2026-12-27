@@ -55,7 +55,7 @@ def run_killing_tree(argv, timeout=None, on_start=None, **kw):
         on_start(proc)  # lets the caller kill the tree from another thread (the window is closing)
     try:
         out, err = proc.communicate(timeout=timeout)
-    except subprocess.TimeoutExpired:
+    except subprocess.TimeoutExpired as exc:
         if os.name == "nt":
             subprocess.run(["taskkill", "/T", "/F", "/PID", str(proc.pid)], capture_output=True,
                            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0), stdin=subprocess.DEVNULL, check=False)
@@ -64,7 +64,7 @@ def run_killing_tree(argv, timeout=None, on_start=None, **kw):
             proc.communicate(timeout=5)
         except (subprocess.TimeoutExpired, OSError, ValueError):
             pass
-        raise subprocess.TimeoutExpired(argv, timeout)
+        raise subprocess.TimeoutExpired(argv, timeout) from exc
     return subprocess.CompletedProcess(argv, proc.returncode, out, err)
 
 

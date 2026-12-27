@@ -14,7 +14,6 @@ from pathlib import Path
 import pytest
 
 import caezen_release_update as ru
-from caezen_install import parse_version
 
 BASE = "https://github.com/Caezen/caezen-home/releases/download/"
 BODY = b"installer bytes " * 100
@@ -329,7 +328,7 @@ def test_a_file_that_changed_after_it_was_checked_is_not_started(tmp_path):
         exe.write_bytes(tamper)
         called = []
         with pytest.raises(ru.ReleaseError, match="changed"):
-            ru.start_installer(good, lambda *a, **k: called.append(1))
+            ru.start_installer(good, lambda *a, **k: called.append(1))  # noqa: B023  (called in this iteration)
         assert called == [] and not folder.exists()  # and the bad download is removed
         folder.mkdir()
         exe.write_bytes(BODY)
