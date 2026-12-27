@@ -227,7 +227,7 @@ def summarise(rt: Runtime, paths, focus: str = "") -> str:
                 shown.append(p)
                 size += len(p) + 1
             out = cap("\n".join(shown), RESULT_CHARS - 300)  # what exists so far, joined
-            stopped = (f"\n(not combined: time budget)" if last_round is not None
+            stopped = ("\n(not combined: time budget)" if last_round is not None
                        else f"\n(stopped: time budget; read {len(done)} of {total} parts)")
             if len(shown) < len(parts):
                 stopped += f"\n(showing the first {len(shown)} of {len(parts)} part summaries)"
@@ -313,7 +313,7 @@ def extract(rt: Runtime, path, fields) -> str:
             break
         read += 1
         try:
-            got = pacer.run(lambda: _ask_fields(rt, todo, part))
+            got = pacer.run(lambda: _ask_fields(rt, todo, part))  # noqa: B023  (pacer.run calls it at once)
         except EngineError as err:
             if read == 1:
                 raise
@@ -352,7 +352,7 @@ def load_items(path: Path, text: str) -> list:
     elif suffix == ".csv":
         rows = list(csv.reader(io.StringIO(text)))
         head = rows[0] if rows else []
-        items = ["; ".join(f"{h}: {v}" for h, v in zip(head, row) if v.strip()) for row in rows[1:]]
+        items = ["; ".join(f"{h}: {v}" for h, v in zip(head, row, strict=False) if v.strip()) for row in rows[1:]]
     else:
         items = text.splitlines()
     items = [" ".join(i.split())[:ITEM_CHARS] for i in items if i.strip()]
@@ -421,7 +421,7 @@ def _classify_answers(data, wanted: list, labels: list, lookup: dict) -> dict:
         return {}
     if len(got) != len(wanted) or (len(got) == len(labels) and [str(x).strip().lower() for x in got] == [x.lower() for x in labels]):
         return {}
-    return {n: pick(x) for n, x in zip(wanted, got)}
+    return {n: pick(x) for n, x in zip(wanted, got, strict=False)}
 
 
 def _classify_batch(rt: Runtime, labels: list, batch: list) -> list:
@@ -463,7 +463,7 @@ def classify(rt: Runtime, items_path, labels) -> str:
             if not result:
                 raise TimeUp("took too long (over 5 minutes). Narrow it down and try again.")
             break
-        result += pacer.run(lambda: _classify_batch(rt, names, batch))
+        result += pacer.run(lambda: _classify_batch(rt, names, batch))  # noqa: B023  (pacer.run calls it at once)
     counts = {}
     for label in result:
         counts[label] = counts.get(label, 0) + 1

@@ -156,8 +156,8 @@ def load(path=None) -> tuple:
         return empty(), "missing"
     except UnicodeDecodeError:
         return empty(), "corrupt"
-    except OSError:  # a lock or permission problem is not a damaged file: never write over it
-        raise PeopleError("Couldn't read the structure file just now. Try again in a moment.")
+    except OSError as exc:  # a lock or permission problem is not a damaged file: never write over it
+        raise PeopleError("Couldn't read the structure file just now. Try again in a moment.") from exc
     try:
         data = json.loads(raw)
     except ValueError:

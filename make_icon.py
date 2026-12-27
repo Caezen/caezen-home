@@ -64,7 +64,7 @@ def write_ico(path: Path, images: list) -> None:
     header = struct.pack("<HHH", 0, 1, len(images))
     offset = 6 + 16 * len(images)
     directory = b""
-    for img, blob in zip(images, blobs):
+    for img, blob in zip(images, blobs, strict=False):
         w = img.width if img.width < 256 else 0
         directory += struct.pack("<BBBBHHII", w, w, 0, 0, 1, 32, len(blob), offset)
         offset += len(blob)

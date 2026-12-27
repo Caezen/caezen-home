@@ -45,4 +45,4 @@ distributed with this repository.
 | pywinpty | MIT |
 | websockets | BSD-3-Clause |
 | winotify | MIT |
-| pytest, pytest-asyncio, pytest-xdist (tests only) | MIT |
+| pytest, pytest-asyncio, pytest-xdist, ruff (tests and lint only) | MIT |

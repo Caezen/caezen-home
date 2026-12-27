@@ -71,7 +71,7 @@ def _read_object(path: Path, home) -> dict:
     except FileNotFoundError:
         return {}
     except OSError as exc:
-        raise SwitchError(f"Couldn't change it: {_shown(path, home)} can't be read ({exc.strerror or exc})")
+        raise SwitchError(f"Couldn't change it: {_shown(path, home)} can't be read ({exc.strerror or exc})") from exc
     try:
         text = raw.decode("utf-8-sig")
     except UnicodeDecodeError:

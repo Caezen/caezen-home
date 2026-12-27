@@ -53,6 +53,9 @@ jobs:
       - name: Install Python dependencies
         run: python -m pip install -r requirements-dev.txt
 
+      - name: Lint Python (Ruff)
+        run: python -m ruff check .
+
       - name: Install Playwright
         run: |
           npm install -g playwright@${{ env.PLAYWRIGHT_VERSION }}

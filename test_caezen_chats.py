@@ -1,7 +1,6 @@
 """Tests for caezen_chats: the chat-state file (pinned and archived chats), the row shape for get_data,
 and the argv and result rules for `claude stop` and `claude rm`. Nothing here starts a process.
 """
-import json
 import subprocess
 
 from caezen_chats import (

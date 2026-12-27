@@ -43,15 +43,15 @@ def collapse_repeats(text: str) -> str:
         shape, nums = normalise(line)
         rows.append((line, shape, nums))
         slots = values.setdefault(shape, [set() for _ in nums])
-        for slot, n in zip(slots, nums):
+        for slot, n in zip(slots, nums, strict=False):
             slot.add(n)
     groups = {}  # key -> [first line, count, {slot index: Counter of its values}]
     for line, shape, nums in rows:
         slots = values[shape]
-        key = (shape, tuple(n if len(s) <= MAX_LITERAL else None for n, s in zip(nums, slots)))
+        key = (shape, tuple(n if len(s) <= MAX_LITERAL else None for n, s in zip(nums, slots, strict=False)))
         group = groups.setdefault(key, [line.rstrip(), 0, {}])
         group[1] += 1
-        for i, (n, s) in enumerate(zip(nums, slots)):
+        for i, (n, s) in enumerate(zip(nums, slots, strict=False)):
             if len(s) > MAX_LITERAL:
                 group[2].setdefault(i, Counter())[n] += 1
     out = "\n".join(first + (f" (×{n}{_varies(blanked)})" if n > 1 else "") for first, n, blanked in groups.values())

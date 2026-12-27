@@ -22,6 +22,10 @@ Run the tests:
 
     & "$env:USERPROFILE\.claude\caezen\venv\Scripts\python.exe" -m pytest -q -n 4
 
+Run the lint check (CI fails on any finding; the rules are in `ruff.toml`):
+
+    & "$env:USERPROFILE\.claude\caezen\venv\Scripts\python.exe" -m ruff check .
+
 The browser (UI) tests need Node and a global Playwright with Chromium. Without them they are skipped. To
 install them, use the version CI uses (see `PLAYWRIGHT_VERSION` in `.github/workflows/tests.yml`):
 

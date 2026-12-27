@@ -11,7 +11,6 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
-import pytest
 
 HELPER = Path(__file__).resolve().parent / "scripts" / "list_chats.py"
 

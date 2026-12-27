@@ -281,7 +281,6 @@ def test_two_ensures_never_install_at_once(tmp_path):
 def test_a_lock_file_held_by_a_live_process_skips_quietly(tmp_path):
     (tmp_path / "deps.lock").write_text("4242", encoding="utf-8")
     w = World({}, after={"a": "1"})
-    import caezen_deps_run
     r = d.ensure(req(tmp_path, "a==1\n"), python=PY, version_of=lambda n: versions(**w.have)(n), which=lambda n: None, run=w.run,
                  in_venv=lambda: True, modules=set(), dists=lambda: {}, lock_path=tmp_path / "deps.lock", alive=lambda pid: pid == 4242)
     assert (r["state"], r["message"]) == ("busy", "Installing packages…") and w.run.calls == []

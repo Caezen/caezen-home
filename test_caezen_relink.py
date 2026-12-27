@@ -135,7 +135,7 @@ def test_two_claudes_below_a_tab_is_ambiguous_unless_one_is_its_own_chat():
 
 def test_closing_a_chat_closes_the_tab_that_is_on_it_now_not_the_one_it_opened_with():
     manager = TermManager(spawner=PidSpawner(1, 2))
-    moved, steady = start(manager, OLD, kind="chat", ident=OLD), start(manager, OTHER, kind="chat", ident=OTHER)
+    moved, _ = start(manager, OLD, kind="chat", ident=OLD), start(manager, OTHER, kind="chat", ident=OTHER)
     manager.relink({1: NEW}, tree=lambda pid: set())
     assert manager.close_matching("chat", OLD) == 0 and manager.get(moved.id) is not None
     assert manager.close_matching("chat", NEW) == 1 and manager.get(moved.id) is None

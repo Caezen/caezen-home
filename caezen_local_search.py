@@ -63,7 +63,7 @@ def refresh(rt: Runtime, files: list, model: str) -> dict:
         fresh.append((key, st, text))
     for i in range(0, len(fresh), BATCH):
         batch = fresh[i:i + BATCH]
-        for (key, st, text), vec in zip(batch, rt.embed([t for _, _, t in batch])):
+        for (key, st, text), vec in zip(batch, rt.embed([t for _, _, t in batch]), strict=False):
             notes[key] = {"mtime": st.st_mtime_ns, "size": st.st_size, "vec": vec, "text": text}
     changed = bool(fresh) or set(notes) != set(index["notes"])
     index["notes"] = notes
@@ -76,7 +76,7 @@ def refresh(rt: Runtime, files: list, model: str) -> dict:
 
 
 def cosine(a: list, b: list) -> float:
-    dot = sum(x * y for x, y in zip(a, b))
+    dot = sum(x * y for x, y in zip(a, b, strict=False))
     na, nb = math.sqrt(sum(x * x for x in a)), math.sqrt(sum(y * y for y in b))
     return dot / (na * nb) if na and nb else 0.0
 

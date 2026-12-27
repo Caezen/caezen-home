@@ -6,7 +6,6 @@ import json
 import threading
 
 import caezen_data
-from caezen_app import Api
 from caezen_data import Chat, Snapshot, load_chats
 from test_caezen_app import Harness, NOW, chat_by_id
 
