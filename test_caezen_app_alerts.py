@@ -125,7 +125,7 @@ def job_only_api(tmp_path, job, spawned, live=None):
     api = Api(
         snapshot_loader=lambda: snap,
         projects_loader=lambda: [],
-        spawn=lambda argv, cwd=None: spawned.append((argv, cwd)),
+        spawn=lambda argv, cwd=None, **kw: spawned.append((argv, cwd)),
         now_ms=lambda: NOW,
     )
     api._start_alerts(Toasts(), load_live=live or (lambda: ({}, {SID: job}, None)), settings_path=tmp_path / "s.json",

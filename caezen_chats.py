@@ -15,6 +15,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from caezen_data import CHAT_STATE_FILE, assign_project
+from caezen_path import child_env
 
 log = logging.getLogger("caezen_chats")
 CLAUDE_TIMEOUT = 30  # seconds for `claude stop` or `claude rm`
@@ -167,7 +168,7 @@ def run_claude(run, argv: list, cwd: str = None) -> tuple:
     extra = {"cwd": cwd} if cwd else {}
     try:
         proc = run(argv, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=CLAUDE_TIMEOUT,
-                   stdin=subprocess.DEVNULL, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0), **extra)
+                   stdin=subprocess.DEVNULL, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0), env=child_env(), **extra)
     except subprocess.TimeoutExpired:
         return False, f"claude {verb} timed out"
     except (OSError, subprocess.SubprocessError) as exc:

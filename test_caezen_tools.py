@@ -61,10 +61,10 @@ def test_the_plain_console_gets_a_console_of_its_own(tmp_path):
     h = Harness(tmp_path)
     h.api._which = which_of("claude")
     h.api.open_chat("c1")
-    assert h.spawn_kw == {"creationflags": subprocess.CREATE_NEW_CONSOLE}
+    assert h.spawn_kw["creationflags"] == subprocess.CREATE_NEW_CONSOLE
     h.api._which = which_of("claude", "wt.exe")
     h.api.open_chat("c1")
-    assert h.spawn_kw == {}
+    assert "creationflags" not in h.spawn_kw
 
 
 def test_a_missing_claude_creates_no_project_folder(tmp_path, installed):

@@ -10,6 +10,7 @@ import shutil
 import subprocess
 
 import caezen_install
+from caezen_path import child_env
 from caezen_wt import command_args, tab_title
 
 CLAUDE_SETUP_URL = "https://docs.claude.com/en/docs/claude-code/setup"
@@ -30,9 +31,11 @@ def claude_missing(claude_path=None, which=shutil.which) -> bool:
 
 
 def new_console(argv: list) -> dict:
-    """Extra Popen arguments: a plain PowerShell window (no Windows Terminal) gets a console of its own, not the app's."""
+    """Extra Popen arguments: a tab or window gets the PATH as it is now (Explorer is left alone), and a plain PowerShell
+    window (no Windows Terminal) a console of its own, not the app's."""
+    extra = {} if argv[0] == "explorer.exe" else {"env": child_env()}
     shell = argv[0] in ("pwsh", "powershell.exe") and hasattr(subprocess, "CREATE_NEW_CONSOLE")
-    return {"creationflags": subprocess.CREATE_NEW_CONSOLE} if shell else {}
+    return {**extra, "creationflags": subprocess.CREATE_NEW_CONSOLE} if shell else extra
 
 
 def tab_argv(title: str, cwd: str, command: str, which=shutil.which) -> list:

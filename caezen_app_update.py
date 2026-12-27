@@ -30,6 +30,7 @@ import time
 from pathlib import Path
 
 import caezen_install
+from caezen_path import child_env
 from caezen_release_app import ReleaseActions
 from caezen_app_alerts import SETTINGS_FILE
 from caezen_data import APP_DIR
@@ -320,7 +321,8 @@ class UpdateActions(ReleaseActions):
                 cmd = helper_command(os.getpid(), os.getcwd(), relaunch_argv())
             popen(cmd,
                   stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-                  creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+                  creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+                  env=child_env())  # the new window inherits it: PATH read again, not this process's
         except OSError as exc:
             log.exception("could not start the restart helper")
             return {"ok": False, "message": f"Couldn't restart: {exc}"}

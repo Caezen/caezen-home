@@ -12,6 +12,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Callable
 
+from caezen_path import child_env
 from caezen_tree import TreeError, validate
 
 APP_DIR = Path(__file__).resolve().parent  # the code: ui/, scripts/, example config
@@ -285,7 +286,7 @@ def load_live(run: Runner = subprocess.run) -> tuple:
     An interactive claude's row carries its pid and its CURRENT session id (it follows /clear and /resume)."""
     try:
         proc = run([claude_command(), "agents", "--json", "--all"], capture_output=True, text=True, encoding="utf-8",
-                   errors="replace", timeout=30, stdin=subprocess.DEVNULL, creationflags=NO_WINDOW)
+                   errors="replace", timeout=30, stdin=subprocess.DEVNULL, creationflags=NO_WINDOW, env=child_env())
     except FileNotFoundError:
         return {}, {}, CLAUDE_MISSING
     except (OSError, subprocess.SubprocessError) as exc:

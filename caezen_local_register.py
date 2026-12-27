@@ -10,6 +10,7 @@ import sys
 from pathlib import Path
 
 import caezen_data
+from caezen_path import child_env
 
 SERVER_NAME = "local-llm"
 SERVER_SCRIPT = Path(__file__).resolve().with_name("caezen_local_server.py")
@@ -26,7 +27,7 @@ def server_python(python=None) -> str:
 
 def _claude(args: list, run, claude=None) -> subprocess.CompletedProcess:
     return run([claude or caezen_data.claude_command(), "mcp", *args], capture_output=True, text=True, encoding="utf-8",
-               errors="replace", timeout=TIMEOUT, creationflags=caezen_data.NO_WINDOW)
+               errors="replace", timeout=TIMEOUT, creationflags=caezen_data.NO_WINDOW, env=child_env())
 
 
 def status(run=subprocess.run, python=None, script=None, claude=None) -> dict:
