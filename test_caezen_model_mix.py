@@ -167,7 +167,18 @@ def test_the_cache_is_reused_by_a_new_instance_with_no_rereading(short_tmp, coun
     again = ModelMix(root, cache, lambda: T0 + HOUR).summary(T0 - HOUR, T0 + HOUR)
     assert counted == []
     assert again["total_tokens"] == 49
-    assert json.loads(cache.read_text(encoding="utf-8"))["version"] == 3
+    assert json.loads(cache.read_text(encoding="utf-8"))["version"] == 2
+
+
+def test_counts_cached_before_the_long_prompt_tier_survive_when_their_transcript_is_gone(short_tmp):
+    cache = short_tmp / "cache.json"
+    minute, gone = str(T0), str(short_tmp / "projects" / "p" / "gone.jsonl").lower()
+    cache.write_text(json.dumps({"version": 2, "files": {gone: {"size": 9, "offset": 9}}, "seen": {"m1|req-1": T0},
+                                 "minutes": {minute: {"claude-haiku-5-5": [150_000, 0, 0, 0, 1]}}}), encoding="utf-8")
+    summary = ModelMix(short_tmp / "projects", cache, lambda: T0 + HOUR).summary(T0 - HOUR, T0 + HOUR)
+    row = model_row(summary, "Haiku 5.5")
+    assert row["messages"] == 1
+    assert row["weighted"] == pytest.approx(150_000 * 0.10 / 1e6)  # only a total was kept, so the short rate stays
 
 
 def test_a_damaged_cache_is_replaced_and_the_scan_still_answers(short_tmp):

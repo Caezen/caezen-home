@@ -22,7 +22,10 @@ from caezen_prices import LONG_MARK, price_for, usage_key, weighted_value
 from caezen_usage import parse_iso_ms
 
 CACHE_FILE = DATA_DIR / "model-usage-cache.json"
-CACHE_VERSION = 3  # 2: slots hold input, output, cache write, cache read, messages. 3: long prompts counted apart
+# 2: minute slots hold input, output, cache write, cache read, messages (version 1 held three). The long-prompt mark did
+# not bump it: the slots are the same shape, the mark is only another model key and prices are applied when totals are
+# added up. A bump would lose the minutes of transcripts since deleted. Long prompts read earlier keep the short rate.
+CACHE_VERSION = 2
 KEEP_MS = 35 * DAY_MS  # the longest window is 30 days; a little more keeps the edge honest
 MINUTE_MS = 60_000
 HOUR_MS = 60 * MINUTE_MS
