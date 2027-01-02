@@ -18,11 +18,11 @@ from pathlib import Path
 
 from caezen_data import DAY_MS, DATA_DIR
 from caezen_move_paths import long_path
-from caezen_prices import price_for, weighted_value
+from caezen_prices import LONG_MARK, price_for, usage_key, weighted_value
 from caezen_usage import parse_iso_ms
 
 CACHE_FILE = DATA_DIR / "model-usage-cache.json"
-CACHE_VERSION = 2  # 2: minute slots hold input, output, cache write, cache read, messages (version 1 held three)
+CACHE_VERSION = 3  # 2: slots hold input, output, cache write, cache read, messages. 3: long prompts counted apart
 KEEP_MS = 35 * DAY_MS  # the longest window is 30 days; a little more keeps the edge honest
 MINUTE_MS = 60_000
 HOUR_MS = 60 * MINUTE_MS
@@ -95,11 +95,14 @@ def _take_line(raw: bytes, db: dict) -> None:
         if key in db["seen"]:
             return
         db["seen"][key] = when
-    slot = db["minutes"].setdefault(str(when // MINUTE_MS * MINUTE_MS), {}).setdefault(model, [0, 0, 0, 0, 0])
-    slot[0] += _num(usage.get("input_tokens"))
-    slot[1] += _num(usage.get("output_tokens"))
-    slot[2] += _num(usage.get("cache_creation_input_tokens"))
-    slot[3] += _num(usage.get("cache_read_input_tokens"))
+    inp, out = _num(usage.get("input_tokens")), _num(usage.get("output_tokens"))
+    cache_write, cache_read = (_num(usage.get(f"cache_{k}_input_tokens")) for k in ("creation", "read"))
+    key = usage_key(model, inp + cache_write + cache_read)  # the price tier goes by this request's prompt
+    slot = db["minutes"].setdefault(str(when // MINUTE_MS * MINUTE_MS), {}).setdefault(key, [0, 0, 0, 0, 0])
+    slot[0] += inp
+    slot[1] += out
+    slot[2] += cache_write
+    slot[3] += cache_read
     slot[4] += 1  # messages
 
 
@@ -147,7 +150,7 @@ def _aggregate(minutes: dict, start: int, end: int) -> dict:
         if not lo <= int(minute) < end:
             continue
         for model, (inp, out, cache_write, cache_read, messages) in models.items():
-            slot = totals.setdefault(friendly_name(model), [0, 0, 0, 0.0, False])
+            slot = totals.setdefault(friendly_name(model.removesuffix(LONG_MARK)), [0, 0, 0, 0.0, False])
             slot[0] += inp + out + cache_write
             slot[1] += cache_read
             slot[2] += messages

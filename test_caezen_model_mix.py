@@ -167,7 +167,7 @@ def test_the_cache_is_reused_by_a_new_instance_with_no_rereading(short_tmp, coun
     again = ModelMix(root, cache, lambda: T0 + HOUR).summary(T0 - HOUR, T0 + HOUR)
     assert counted == []
     assert again["total_tokens"] == 49
-    assert json.loads(cache.read_text(encoding="utf-8"))["version"] == 2
+    assert json.loads(cache.read_text(encoding="utf-8"))["version"] == 3
 
 
 def test_a_damaged_cache_is_replaced_and_the_scan_still_answers(short_tmp):
@@ -225,8 +225,8 @@ def test_each_model_row_carries_tokens_weight_and_both_shares(short_tmp):
 def test_haiku_heavy_tokens_carry_far_less_weight_than_opus(short_tmp):
     root = short_tmp / "projects"
     write(root / "proj" / "s.jsonl",
-          line(T0, "h1", model="claude-haiku-5-5", inp=300_000, out=0, cc=0, cr=0)   # 0.03 USD-equivalent
-          + line(T0 + 60_000, "o1", model=OPUS, inp=100_000, out=0, cc=0, cr=0))     # 0.40 USD-equivalent
+          line(T0, "h1", model="claude-haiku-5-5", inp=90_000, out=0, cc=0, cr=0)    # 0.009 USD-equivalent
+          + line(T0 + 60_000, "o1", model=OPUS, inp=30_000, out=0, cc=0, cr=0))      # 0.12 USD-equivalent
     summary = ModelMix(root, short_tmp / "cache.json", lambda: T0 + HOUR).summary(T0 - HOUR, T0 + HOUR)
     haiku = model_row(summary, "Haiku 5.5")
     opus = model_row(summary, "Opus 5.5")
@@ -303,3 +303,18 @@ def test_today_counts_only_messages_from_local_midnight_on(short_tmp):
     start, end, _ = window_bounds("today", now, [], tz=TZ_PLUS_ONE)
     summary = ModelMix(root, short_tmp / "cache.json", lambda: now).summary(start, end)
     assert model_row(summary, "Opus 5.5")["messages"] == 1
+
+
+def test_the_long_prompt_tier_is_applied_to_each_haiku_request_not_to_the_total(short_tmp):
+    root, haiku = short_tmp / "projects", "claude-haiku-5-5"
+    write(root / "p" / "a.jsonl",  # two short prompts (together over 100K) and one long one, counted with its cache
+          line(T0, "m1", haiku, inp=60_000, out=0, cc=0, cr=0)
+          + line(T0, "m2", haiku, inp=60_000, out=0, cc=0, cr=0)
+          + line(T0, "m3", haiku, inp=1_000, out=1_000, cc=9_000, cr=100_000))
+    summary = ModelMix(root, short_tmp / "cache.json", lambda: T0 + HOUR).summary(T0 - HOUR, T0 + HOUR)
+    row = model_row(summary, "Haiku 5.5")
+    assert len(summary["models"]) == 1 and row["messages"] == 3
+    short = 120_000 * 0.10
+    long = 1_000 * 0.50 + 1_000 * 2.50 + 9_000 * 0.625 + 100_000 * 0.05
+    assert row["weighted"] == pytest.approx((short + long) / 1_000_000)
+    assert row["estimated_price"] is False
