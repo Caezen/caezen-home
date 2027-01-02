@@ -9,6 +9,8 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 - Chats, and the window Restart opens, now get the PATH as Windows has it, so a tool installed while Caezen is running
   is found without quitting the app.
+- The Usage page now weights Claude Opus 5.6 and Sonnet 5.6 at their own prices, so their cache reads no longer count
+  for 2.5 and 2 times too much.
 
 ## [1.0.0] - 2026-12-14
 

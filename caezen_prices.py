@@ -1,6 +1,6 @@
 """API list prices per model, used to weight tokens into a share of a subscription's allowance.
 
-USD per 1M tokens, Anthropic first-party list prices, cached 2026-11-03. Anthropic does not publish how a
+USD per 1M tokens, Anthropic first-party list prices, cached 2027-01-02. Anthropic does not publish how a
 subscription weights models, so these are an estimate: each model's tokens are weighted by what the API charges.
 A model id that matches no row falls back by family word and is flagged estimated.
 """
@@ -9,8 +9,10 @@ import re
 PRICES = {
     "fable-5-2": {"in": 8, "out": 40, "cw": 10, "cr": 0.20},
     "fable-5": {"in": 10, "out": 50, "cw": 12.5, "cr": 1.00},
+    "opus-5-6": {"in": 4, "out": 20, "cw": 5, "cr": 0.20},
     "opus-5-5": {"in": 4, "out": 20, "cw": 5, "cr": 0.20},
     "opus-5": {"in": 5, "out": 25, "cw": 6.25, "cr": 0.50},
+    "sonnet-5-6": {"in": 2, "out": 10, "cw": 2.5, "cr": 0.10},
     "sonnet-5-5": {"in": 2, "out": 10, "cw": 2.5, "cr": 0.10},
     "sonnet-5": {"in": 2, "out": 10, "cw": 2.5, "cr": 0.20},
     "sonnet-4": {"in": 3, "out": 15, "cw": 3.75, "cr": 0.30},
@@ -21,8 +23,10 @@ PRICES = {
 PREFIX_ROWS = {
     "claude-fable-5-2": "fable-5-2", "claude-mythos-5-2": "fable-5-2",
     "claude-fable-5": "fable-5", "claude-mythos-5": "fable-5",
+    "claude-opus-5-6": "opus-5-6",
     "claude-opus-5-5": "opus-5-5",
     "claude-opus-5": "opus-5", "claude-opus-4": "opus-5",
+    "claude-sonnet-5-6": "sonnet-5-6",
     "claude-sonnet-5-5": "sonnet-5-5",
     "claude-sonnet-5": "sonnet-5",
     "claude-sonnet-4": "sonnet-4",
@@ -30,8 +34,8 @@ PREFIX_ROWS = {
     "claude-haiku": "haiku",
 }
 # family word -> row used when no prefix matches
-FAMILY_ROWS = {"fable": "fable-5-2", "mythos": "fable-5-2", "opus": "opus-5-5",
-               "sonnet": "sonnet-5-5", "haiku": "haiku-5-5"}
+FAMILY_ROWS = {"fable": "fable-5-2", "mythos": "fable-5-2", "opus": "opus-5-6",
+               "sonnet": "sonnet-5-6", "haiku": "haiku-5-5"}
 _FAMILY = re.compile(r"\b(fable|mythos|opus|sonnet|haiku)\b")
 _BY_LENGTH = sorted(PREFIX_ROWS, key=len, reverse=True)
 
@@ -47,7 +51,7 @@ def price_for(model: str) -> tuple:
         if _matches(model, prefix):
             return PRICES[PREFIX_ROWS[prefix]], False
     family = _FAMILY.search(model.lower())
-    row = FAMILY_ROWS[family.group(1)] if family else "sonnet-5-5"  # no family word at all: priced as Sonnet
+    row = FAMILY_ROWS[family.group(1)] if family else "sonnet-5-6"  # no family word at all: priced as Sonnet
     return PRICES[row], True
 
 
