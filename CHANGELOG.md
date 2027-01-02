@@ -9,8 +9,10 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 - Chats, and the window Restart opens, now get the PATH as Windows has it, so a tool installed while Caezen is running
   is found without quitting the app.
-- The Usage page now weights Claude Opus 5.6 and Sonnet 5.6 at their own prices, so their cache reads no longer count
-  for 2.5 and 2 times too much.
+- The Usage page now weights Claude Opus 5.6 and Sonnet 5.6 at their own prices. Before, Opus 5.6 input, output and
+  cache writes counted 25% too high and its cache reads 2.5 times too high, and Sonnet 5.6 cache reads 2 times.
+- The Usage page now prices Fable 5.1, Mythos 5.1 and long Haiku 5.5 prompts correctly, and flags a model release it
+  does not know as an estimate. Long Haiku 5.5 prompts already counted keep the short rate.
 
 ## [1.0.0] - 2026-12-14
 
